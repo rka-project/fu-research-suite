@@ -53,6 +53,8 @@ skills/grounded-review-and-polish/references/term-and-style.md
 skills/grounded-review-and-polish/references/panel-pc-rebuttal.md
 skills/grounded-review-and-polish/scripts/verify_prose_fidelity.py
 skills/grounded-review-and-polish/scripts/validate_findings.py
+skills/grounded-review-and-polish/scripts/preview_revision.py
+skills/grounded-review-and-polish/references/revise-existing-manuscript.md
 resources/review_receipt_v1.json
 skills/research-orchestrator/references/review-receipts.md
 skills/research-orchestrator/scripts/validate_review_receipt.py
@@ -63,7 +65,8 @@ skills/syssec-paper-guide/references/figure-production.md
 
 SKILLS = ["research-orchestrator", "syssec-paper-guide",
           "grant-proposal-guide", "grounded-review-and-polish"]
-SCRIPTS = ["skills/research-orchestrator/scripts/validate_review_receipt.py",
+SCRIPTS = ["skills/grounded-review-and-polish/scripts/preview_revision.py",
+           "skills/research-orchestrator/scripts/validate_review_receipt.py",
            "skills/syssec-paper-guide/scripts/fig1_search.py",
            "skills/grounded-review-and-polish/scripts/verify_prose_fidelity.py",
            "skills/grounded-review-and-polish/scripts/validate_findings.py"]
@@ -113,7 +116,7 @@ try:
     pj = json.loads((ROOT / "plugin.json").read_text())
     allowed = {"name", "displayName", "version", "author", "description", "logo", "suggestedPrompts"}
     check("1a. plugin.json keys are exactly the allowed set", set(pj) == allowed, str(set(pj) ^ allowed))
-    check("1b. plugin.json values", pj.get("name") == "fu-research-suite" and pj.get("version") == "1.2.1"
+    check("1b. plugin.json values", pj.get("name") == "fu-research-suite" and pj.get("version") == "1.3.0"
           and pj.get("logo") == "assets/logo.svg" and isinstance(pj.get("suggestedPrompts"), list)
           and len(pj["suggestedPrompts"]) == 3, json.dumps(pj)[:200])
 except Exception as e:  # noqa: BLE001

@@ -8,6 +8,10 @@
 
 The design follows the RKA Writer framework (researcher-owned meaning, three decision loops, no silent rewrites) and adapts it to systems security papers (IEEE S&P, USENIX Security, CCS, NDSS, and security work at ICLR or NeurIPS) and to NSF CISE, SaTC, CAREER, and DARPA proposals.
 
+### Revise an existing draft
+
+Bring the current manuscript and the approved materials that changed. The editor maps each relevant source passage to an existing span, preserves neighboring prose and collaborator edits, and returns a patch or a separate candidate. For substantive restructuring the PI first sees both a local fix and a short alternative outline. The [revision workflow](./skills/grounded-review-and-polish/references/revise-existing-manuscript.md) includes a version-checked TeX/Markdown preview CLI.
+
 ## Workflow lanes
 
 | Lane | Entry and output |

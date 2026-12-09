@@ -7,6 +7,8 @@ description: Guides NSF (CISE, SaTC, CAREER) and DARPA proposal work from solici
 
 Codex freezes evidence, solicitation and submission files. When framing is open, show [two small argument outlines](../research-orchestrator/references/pi-choice.md) with comparable benefits, costs and a recommendation. Claude Code writes the approved Summary or thrust. Advise / Polish starts immediately on existing text. The [proposal handoff](./references/proposal-exchange.md) defines the two readers’ inputs, the cross-document checks and the PI decisions.
 
+When materials update an existing draft, [revise the current manuscript](../grounded-review-and-polish/references/revise-existing-manuscript.md). Preserve coauthor edits. Preview local repairs.
+
 ## Rule zero: the program call always wins
 
 The current solicitation, its official updates, applicable PAPPG supplements or the governing BAA are the authorities on page limits, required sections, review criteria, eligibility, and deadlines. The funder profiles in this plugin are fallbacks that say where to look, not what is true this cycle. Each one opens with a `cfp_override_rule` for that reason.

@@ -13,7 +13,7 @@ As Brain, direct the research question, coordinate authoring and inspect evidenc
 | Authoring truth | Question, selected claims, Evidence Uses, Spine, Paragraph Contracts, Sentence Intents, Term Locks, style profile | Local Authoring IR, see [authoring-ir-guide.md](./references/authoring-ir-guide.md) |
 | Document truth | The accepted LaTeX or Markdown bytes, including every human edit | The paper or proposal repository |
 
-Connect each approved writing intent to its selected evidence and manuscript span.
+Route an existing manuscript plus new source material to [local revision](../grounded-review-and-polish/references/revise-existing-manuscript.md).
 
 ## Session start
 

@@ -1,17 +1,15 @@
 ---
 name: grounded-review-and-polish
-description: Runs grounded, evidence-anchored review and meaning-preserving revision of security papers, NSF/DARPA proposals, and rebuttals, using E1-E7 and H1/H2 checks, typed findings, a 7-axis change report, deterministic fidelity scripts, and fresh-context PC or panel simulation. Use when asked to review, polish, tighten, check a revision for drift, simulate reviewers, adjudicate reviews, or prepare a rebuttal.
+description: Runs grounded, evidence-anchored review and meaning-preserving revision of security papers, NSF/DARPA proposals, and rebuttals, using E1-E7 and H1/H2 checks, typed findings, a 7-axis change report, deterministic fidelity scripts, and fresh-context PC or panel simulation. Use when updating an existing manuscript from slides, new evidence or collaborator comments, or when asked to review, polish, tighten, check a revision for drift, simulate reviewers, adjudicate reviews, or prepare a rebuttal.
 ---
 
 # Grounded Review and Polish
 
 For a requested sentence, label or paragraph, output only that text. For review, anchor issues to spans and explain their reader impact. Pass / No change is valid.
 
-**Advise / Polish** starts immediately on existing drafts and rebuttals. Mark missing IR contracts `unassessed`. Preserve the proposition, numbers, units, comparators, qualifiers and citations. Bind each patch to the original span, base revision and a `legacy:<span_id>`. For pasted text, use the passage as the base and a local ID such as `legacy:p1.s1`. Compare the original and edited spans directly in the reply. Inline review needs no files or shell. Keep the seven-axis report local when the PI requests only the edited text. Recheck the base before applying. Refer scientific changes to the [orchestrator](../../skills/research-orchestrator/SKILL.md).
+**Advise / Polish** starts immediately on existing text, including pasted spans and rebuttals. When the PI supplies a manuscript plus updated slides, evidence or coauthor comments, [revise the current manuscript](./references/revise-existing-manuscript.md). Default to the smallest supported local revision and show the diff unless only clean text is requested. For pasted text, bind the patch to a local ID such as `legacy:p1.s1`. Preserve protected facts, terms and human edits; mark missing IR context `unassessed`. Re-read the base before applying. Keep seven-axis checks in authoring IR.
 
-Preserve human edits and compare proposed changes to their exact base span. Check substantive changes against evidence. Treat preferences as local edits. The PI owns submission sign-off.
-
-For substantive paper or rebuttal review, use the [paper and rebuttal handoff](./references/paper-rebuttal-exchange.md) and [external review receipts](../research-orchestrator/references/review-receipts.md). Codex normally freezes sources and checks Claude Code’s prose. Reverse roles on Codex-authored material. For a citation, independent first judgment requires the exact sentence and primary source, with the author’s rationale held back. For a numerical claim, recalculate before reading the author’s value. Checking frozen evidence belongs to the named review. Keep incomplete checks open while work on independent targets proceeds.
+For a [paper or rebuttal handoff](./references/paper-rebuttal-exchange.md), Codex normally checks source support and Claude drafts. Reverse roles on Codex-authored work. A fresh numerical checker gets the frozen data and metric before the author's result. Keep earlier judgments outside its packet and use [review receipts](../research-orchestrator/references/review-receipts.md) for consequential checks. Continue work on unaffected targets.
 
 ## Inputs to load before reviewing
 

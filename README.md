@@ -6,6 +6,10 @@ When a consequential choice is open, the suite shows two small samples based on 
 
 At a cross-agent handoff, the coordinator records the bounded claim, evidence location, open question and artifact revision in RKA. The next agent gets the project and journal IDs. Drafts and routine sentence edits stay in the manuscript workspace. Reviewers can check a frozen claim, recompute a metric or inspect the actual figure render, and the coordinator links material findings back to the handoff.
 
+### Revise an existing draft
+
+Bring the current manuscript and the approved materials that changed. The editor maps each relevant source passage to an existing span, preserves neighboring prose and collaborator edits, and returns a patch or a separate candidate. For substantive restructuring the PI first sees both a local fix and a short alternative outline. The [revision workflow](fu-research-suite/skills/grounded-review-and-polish/references/revise-existing-manuscript.md) includes a version-checked TeX/Markdown preview CLI.
+
 ## Install
 
 From a clone of this repository, copy the `fu-research-suite/` directory into your Antigravity global plugins directory. For a fresh macOS installation:

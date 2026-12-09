@@ -15,6 +15,8 @@ The gate is semantic admission. If the PI has approved the mechanics and wording
 
 Reuse a versioned approval for the named target. When evidence is thin, narrow the statement to the approved `claim_scope`, park that assertion or raise the missing measurement. Continue unrelated drafting.
 
+When materials update an existing draft, [revise the current manuscript](../grounded-review-and-polish/references/revise-existing-manuscript.md). Preserve coauthor edits and preview the smallest source-backed repair.
+
 ## Paper types
 
 Decide the type at T0, because it changes the section skeleton and the evaluation order.

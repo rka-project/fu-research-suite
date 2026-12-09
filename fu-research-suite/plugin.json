@@ -1,12 +1,12 @@
 {
   "name": "fu-research-suite",
   "displayName": "Fu Research & Authoring Suite",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "author": "Chenglong Fu Lab (UNC Charlotte)",
   "description": "RKA research coordination, evidence-checked paper and proposal writing, and editable scientific figures with Codex and Claude Code.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Draft my approved paper section and get an independent check of its central claim",
+    "Revise the affected paragraphs of my existing manuscript using the latest approved materials",
     "Review my proposal's scientific argument and reconcile its commitments against the call",
     "Map Fig1-Atlas candidates to my paper, then audit the rendered Figure 1"
   ]
