@@ -144,6 +144,24 @@ class ExistingRevision(unittest.TestCase):
         self.assertEqual(marker.read_text(), "existing")
         self.assertFalse((self.candidate/"draft.tex").exists())
 
+    def test_apply_writes_atomically_and_rejects_stale_or_combined(self):
+        plan_file = self.work / "revision.json"
+        plan_file.write_text(json.dumps(self.plan))
+        both = subprocess.run([sys.executable, str(CLI), str(plan_file), "--root", str(self.packet),
+                               "--candidate-dir", str(self.candidate), "--apply"], capture_output=True)
+        self.assertEqual(both.returncode, 2)
+        self.assertEqual(self.original.read_bytes(), self.base)
+
+        applied = subprocess.run([sys.executable, str(CLI), str(plan_file), "--root", str(self.packet), "--apply"],
+                                 capture_output=True)
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertEqual(self.original.read_bytes(), self.base.replace(b"proves completion", b"confirms delivery"))
+
+        # Running --apply again sees the new SHA-256 and fails with conflict (exit 1), touching nothing.
+        stale = subprocess.run([sys.executable, str(CLI), str(plan_file), "--root", str(self.packet), "--apply"],
+                               capture_output=True)
+        self.assertEqual(stale.returncode, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

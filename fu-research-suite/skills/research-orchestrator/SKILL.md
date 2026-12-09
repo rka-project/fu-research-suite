@@ -1,6 +1,6 @@
 ---
 name: research-orchestrator
-description: Orchestrates RKA 3.1 research projects as the Brain, routing between research progress (portfolio triage, missions, Codex or Claude Code executor dispatch, Maker-Checker audits) and three-loop authoring convergence (Target Admission Gate, Approval Bundles, impact review on upstream change). Use when starting a research session, reviewing the RKA portfolio, dispatching or auditing an experiment, deciding whether a paper or proposal section is ready to draft, or reacting to changed RKA evidence.
+description: Orchestrates RKA 3.1 research projects as the Coordinator, routing between research progress (portfolio triage, missions, Heavy Executor dispatch, Cross-Family Checker audits) and three-loop authoring convergence (Target Admission Gate, Approval Bundles, impact review on upstream change). Use when starting a research session, reviewing the RKA portfolio, dispatching or auditing an experiment, deciding whether a paper or proposal section is ready to draft, or reacting to changed RKA evidence.
 ---
 
 # Research Orchestrator
@@ -32,7 +32,17 @@ Choose Realize for new prose, Advise / Polish for existing text, Explore for a l
 
 **Track R.** Read the claim verification pack for the research question. Link formal experiments and missions to the decision. [Dispatch an executor](./references/executor-dispatch.md), inspect raw artifacts, and record progress for partial, blocked or failed work. Close the mission with `submit_report` only when ready. Record independent execution audits against their research targets.
 
-**Track A.** Coordinate approved targets in the [paper](../syssec-paper-guide/SKILL.md), [proposal](../grant-proposal-guide/SKILL.md) and [review](../grounded-review-and-polish/SKILL.md) workflows. Codex normally freezes the evidence and revisions; Claude Code drafts admitted prose. For a result figure, Codex plots and Claude independently recomputes and reads the export. Reassign review based on who produced the actual artifact.
+**Track A.** Coordinate approved targets across [paper](../syssec-paper-guide/SKILL.md), [proposal](../grant-proposal-guide/SKILL.md) and [review](../grounded-review-and-polish/SKILL.md). **Coordinator** (active host) manages versions, RKA handoffs and routine edits; dispatch a **Heavy Executor** (Codex or Claude Code) for heavy coding, plotting scripts or full sections. For consequential gates, assign an isolated **Cross-Family Checker** outside the Maker's model family.
+
+| Work item | Default execution route |
+|---|---|
+| Copyedit, label fix, tightening, Quick-EDA | Single-agent direct (no RKA ceremony) |
+| Single-sentence evidenced update with clear locator | Coordinator with `preview_revision` + `verify_prose_fidelity --revision-plan` |
+| Initial two-sample framing or wireframe choice | Coordinator shows two samples ([pi-choice.md](./references/pi-choice.md)) |
+| Public CFP compliance table intake | Coordinator deterministic intake |
+| **Gate 1 — Paper decisive claims/citations/numbers** | Isolated Cross-Family Checker + [review receipt](./references/review-receipts.md) |
+| **Gate 2 — Proposal cold scientific & coherence audit** | Isolated Cross-Family Checker + receipt |
+| **Gate 3 — Final rendered figure pixel audit** | Isolated Cross-Family Checker (`render_read`) + receipt |
 
 Tracks cross often. When evidence is missing, offer the PI a narrower claim, an explicit limitation, or a scoped research task. Security-paper reviews may use existing observations and defensive measurements. Keep exploit development, vulnerability reproduction and offensive execution outside executor missions. Park only the target that depends on the missing evidence. Never close an evidence gap with wording.
 
@@ -43,20 +53,18 @@ A target is a section, a paragraph, or a single Sentence Intent. The agent write
 A target is admitted when all of the following hold for the exact versions it depends on:
 
 1. **Scientific meaning by unit function.**
-   - `empirical_result` requires `claim.evidence_status` of `supported` or `partially_supported` for the specific proposition, `scope.readiness == "ready"`, `scope.contract.review_status == "reviewed"` and the current `scope.contract.revision`. Inspect `claim_verification_pack` for missing/truncated claims and unwaived blocking warnings. When independent verification is required, check `independent === true` directly.
-   - `proposed_work_or_hypothesis` requires an explicit question or hypothesis, a falsifiable evaluation plan with a success metric, and a grounded literature or preliminary premise.
-   - `definitional_or_discourse` requires a conceptual or discourse justification. This includes a description of how an approved, proposed method will operate. State it prospectively without adding a result or predicting success. Attach the evaluation plan to the hypothesis it tests.
-2. **Reader path.** The target has a PI-approved Paragraph Contract and ordered Sentence Intents, and its place in the Spine is settled.
-3. **Expression lock.** Each load-bearing concept (threat, mechanism, security/system property, primary metric or coined construct) has a Term Lock. The applicable style profile is chosen, even if it is explicitly empty.
-4. **Authorization.** Bind acceptance to the displayed bundle revision. When the PI identifies an already approved versioned target and supplies the exact intent in the current request, use that approval and draft directly. Ask again only when the target, meaning or underlying evidence has changed.
+   - `empirical_result`: requires `claim.evidence_status` of `supported` or `partially_supported`, `scope.readiness == "ready"`, `scope.contract.review_status == "reviewed"`, current `scope.contract.revision`, and clean `claim_verification_pack` (plus `independent === true` when independent audit is required).
+   - `proposed_work_or_hypothesis`: explicit hypothesis, falsifiable evaluation plan + metric, and grounded premise.
+   - `definitional_or_discourse`: conceptual/discourse justification, including how a proposed method works, stated prospectively without predicting success.
+2. **Reader path.** PI-approved Paragraph Contract, ordered Sentence Intents, and settled Spine slot.
+3. **Expression lock.** Term Locks for load-bearing concepts (threat, mechanism, property, metric, coined term) and chosen style profile.
+4. **Authorization.** Bind acceptance to the bundle revision; draft directly when PI already named target + intent, re-asking only if target, meaning or evidence changes.
 
-If any condition fails, report the blocker and the smallest action that clears it: narrow the scope with `set_claim_scope`, dispatch a mission, settle a term, or park the target. Unrelated targets keep moving.
-
-Once a target is admitted, the agent realizes it in full, high-craft prose using the domain prose-craft playbook, with verbs bounded by [claim_ladder.yaml](../../resources/claim_ladder.yaml). Paragraph and section batching extends single-sentence turns: map each drafted sentence to its approved Sentence Intent. Where a real choice of emphasis exists, offer two candidates that carry the same meaning.
+On failure, report the blocker and smallest fix (`set_claim_scope`, mission, term lock, or park target) while unrelated targets advance. Realize admitted targets via domain prose-craft guides and [claim_ladder.yaml](../../resources/claim_ladder.yaml).
 
 ## Approval Bundles
 
-At a consequential open choice, show [two comparable samples](./references/pi-choice.md): two opening sentences, two proposal outlines, or two labeled wireframes. State each benefit and cost, recommend one for this reader, then wait before committing either route to production or external review. A short PI selection settles that dimension. Reuse established constraints. Record the exact target, revision, selected intent and remaining choices in one approval bundle.
+At open consequential choices, present [two comparable samples](./references/pi-choice.md) (openings, outlines, or wireframes) with benefits, costs and a recommendation, then wait for PI selection. Record target, revision, chosen intent and open choices in one bundle.
 
 ## Impact review on upstream change
 
@@ -71,7 +79,7 @@ Accepted text is never rewritten silently, and a human edit is preserved byte fo
 
 ## Maker is not Checker
 
-For an external check, prepare a role-specific snapshot and save the maker’s judgment separately. Use a fresh reviewer with only the evidence needed for its question. Record the actual route, checks performed, conclusion and remaining disagreements in a [local review receipt](./references/review-receipts.md). Look up the exact scope or primary source, recompute the statistic, or read the final render before reconciling competing findings. The Core tool-identity flag alone cannot establish these actions. When a reviewer is unavailable, proceed with the unaffected work and keep its finding pending.
+For high-leverage gate reviews, send a stripped packet (without maker/coordinator verdicts) to a fresh **Cross-Family Checker** and log the route, checks, conclusion and open disagreements in a [local review receipt](./references/review-receipts.md). Inspect primary sources, recompute metrics, or open final renders before reconciling conflicts; Core's tool flag alone is insufficient. Keep unavailable checks pending while unaffected targets proceed.
 
 ## DRIVE is not ACQUIT
 

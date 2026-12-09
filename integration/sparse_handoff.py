@@ -77,7 +77,7 @@ async def create(pid, client):
     await example("triage_interpretation_candidate", pid, 1, id=ic["id"], expected_revision=ic["revision"],
                   target_entity_id=cid)
     card = dict(target="§2 / comparison", file_revision="fixture-r3", objective="Check support before writing",
-                claim=cid, observation=obs["id"], locator=loc["id"], return_to="Codex",
+                claim=cid, observation=obs["id"], locator=loc["id"], return_to="Coordinator",
                 deliverable="scoped verdict and unresolved evidence; local patch stays local")
     fields = dict(type="note", source="brain", content=json.dumps(card), tags=["review-handoff"],
                   request_id="handoff-fixture-r3", provenance={"related_decisions": [did]})
@@ -108,18 +108,38 @@ async def pickup(ticket):
     return pid, hid, card, did
 
 
+async def blind_pickup(ticket):
+    """Fetch only the stripped blind checker packet — never read related_decisions or prior judgments."""
+    pid, hid = ticket["project_id"], ticket["handoff_id"]
+    current = json.loads(await read("entity", pid, id=hid))
+    raw_card = json.loads(current["content"])
+    for withheld in ("approved_meaning", "chosen", "rationale", "author_verdict"):
+        assert withheld not in raw_card, f"prior judgment leaked into blind packet: {withheld}"
+    assert raw_card["file_revision"] == ticket["file_revision"]
+    pack = json.loads(await read("claim_verification_pack", pid, claim_ids=[raw_card["claim"]]))
+    entry, = pack["claims"]
+    evidence, = entry["evidence"]
+    assert not pack["not_found"] and not pack["truncated"]
+    assert evidence["observation"]["id"] == raw_card["observation"] and evidence["role"] == "qualifier"
+    assert evidence["locators"][0]["id"] == raw_card["locator"]
+    assert evidence["observation"]["direction"] == "inconclusive"
+    direct = json.loads(await read("experiment_observations", pid, id=raw_card["observation"]))
+    assert direct["id"] == raw_card["observation"]
+    return pid, hid, raw_card
+
+
 async def reviewer(ticket):
-    pid, hid, card, did = await pickup(ticket)
-    assert card["return_to"] == "Codex" and "scoped verdict" in card["deliverable"]
+    pid, hid, card = await blind_pickup(ticket)
+    assert card["return_to"] == "Coordinator" and "scoped verdict" in card["deliverable"]
     result = {"reply_to": hid, "target": card["target"], "file_revision": card["file_revision"],
               "claim": card["claim"], "observation": card["observation"],
               "verdict": "inconclusive; no directional advantage is justified",
               "local_receipt": "authoring-ir/reviews/fixture-r3.json"}
     fields = dict(type="log", source="executor", request_id="review-fixture-r3", content=json.dumps(result),
-                  tags=["review-result", "handoff-" + hid], provenance={"related_decisions": [did]})
+                  tags=["review-result", "handoff-" + hid])
     rid = entity_id(await write("record_note", pid, **fields), "jrn")
     assert entity_id(await write("record_note", pid, **fields), "jrn") == rid
-    return {"result_id": rid}
+    return {"result_id": rid, "blind_packet_isolated": True}
 
 
 async def coordinator(ticket):
@@ -206,5 +226,9 @@ if __name__=="__main__":
             assert returned["result_id"] == resolved["resolved_return"]
             formal=launch("formal",folder,ticket)
             assert formal["after_report"]=="complete"
-        print(json.dumps({"rka_version":rka.__version__,"database":"disposable, deleted",
-               "network":"disabled","fresh_sparse_handoff_processes":3,"ticket_keys":list(ticket),"verified":resolved,"separate_formal_control":formal},indent=2))
+        print(json.dumps({"rka_version": rka.__version__, "database": "disposable, deleted",
+                          "network": "disabled",
+                          "contract_rehearsal": "deterministic 3-process RKA ASGI lifecycle (not independent LLM agents)",
+                          "blind_packet_isolated": returned["blind_packet_isolated"],
+                          "ticket_keys": list(ticket), "verified": resolved,
+                          "separate_formal_control": formal}, indent=2))

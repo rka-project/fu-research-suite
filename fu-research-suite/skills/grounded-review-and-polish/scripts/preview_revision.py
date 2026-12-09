@@ -5,7 +5,9 @@ from contextlib import suppress
 import difflib
 import hashlib
 import json
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -108,6 +110,35 @@ def write_candidates(directory, candidates):
         raise
 
 
+def apply_changes(root, plan, candidates):
+    staged = []
+    try:
+        for name, (_, text) in candidates.items():
+            path = rooted(root, name)
+            data = text.encode("utf-8")
+            fd, tmp_name = tempfile.mkstemp(prefix=".rev-", dir=path.parent)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(data)
+            except BaseException:
+                with suppress(FileNotFoundError):
+                    os.unlink(tmp_name)
+                raise
+            staged.append((name, path, Path(tmp_name)))
+        # Re-verify all source and target hashes immediately before atomic swaps.
+        for source in plan["sources"].values():
+            frozen(rooted(root, source["path"]), source["sha256"])
+        for target in plan["targets"]:
+            frozen(rooted(root, target["path"]), target["base_sha256"])
+        for _, path, tmp_path in staged:
+            os.replace(tmp_path, path)
+    except BaseException:
+        for _, _, tmp_path in staged:
+            with suppress(FileNotFoundError):
+                tmp_path.unlink()
+        raise
+
+
 def diff_lines(text):
     # Unified diffs count LF-delimited lines. Other separators are manuscript text.
     *complete, tail = text.split("\n")
@@ -130,13 +161,19 @@ def main(argv=None):
     parser.add_argument("plan", type=Path, help="UTF-8 JSON plan with version, sources and targets")
     parser.add_argument("--root", type=Path, required=True, help="directory containing the frozen packet")
     parser.add_argument("--candidate-dir", type=Path, help="new directory for candidate files only")
+    parser.add_argument("--apply", action="store_true",
+                        help="atomically write edited files in place after re-verifying hashes")
     args = parser.parse_args(argv)
     try:
+        if args.apply and args.candidate_dir is not None:
+            raise ValueError("Cannot combine --apply and --candidate-dir")
         root = args.root.resolve(strict=True)
         plan = json.loads(args.plan.read_bytes())
         result = preview(root, plan)
         if args.candidate_dir is not None:
             write_candidates(args.candidate_dir, result)
+        elif args.apply:
+            apply_changes(root, plan, result)
     except RevisionConflict as error:
         print(error, file=sys.stderr)
         return 1

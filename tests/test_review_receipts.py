@@ -144,6 +144,33 @@ class ReviewReceiptTests(unittest.TestCase):
             value["evidence_checked"][0][key] = "unknown"
             self.assertFalse(self.cli(value, code=1)["valid"])
 
+    def test_alias_model_prefixes_cannot_spoof_family(self):
+        for model, claimed_family in (("o3", "claude"), ("o4-mini", "gemini"), ("opus-5.5", "gpt")):
+            with self.subTest(model=model, claimed_family=claimed_family):
+                bad = receipt(actual_model=model, reviewer_family=claimed_family, maker_family=claimed_family)
+                self.assertFalse(self.cli(bad, code=1)["valid"])
+        good = receipt(actual_model="o3-mini", reviewer_family="gpt", maker_family="gemini")
+        self.assertTrue(self.cli(good, "--require-independent")["independent_check"])
+
+    def test_render_read_requires_artifact_locator_and_substantive_observation(self):
+        vague_loc = receipt(
+            role="visual_checker",
+            evidence_checked=[{"kind": "render_read", "locator": "figure 1",
+                               "result": "Legend color matches red attack curve and 40 ms label."}],
+        )
+        self.assertFalse(self.cli(vague_loc, code=1)["valid"])
+        rubber_stamp = receipt(
+            role="visual_checker",
+            evidence_checked=[{"kind": "render_read", "locator": "fig1.png, page 1", "result": "Looks good."}],
+        )
+        self.assertFalse(self.cli(rubber_stamp, code=1)["valid"])
+        concrete = receipt(
+            role="visual_checker",
+            evidence_checked=[{"kind": "render_read", "locator": "fig1.png, page 1, sha256:9f8a",
+                               "result": "Red dashed curve sits below 40 ms y-tick and matches legend."}],
+        )
+        self.assertTrue(self.cli(concrete, "--require-independent")["independent_check"])
+
 
 if __name__ == "__main__":
     unittest.main()

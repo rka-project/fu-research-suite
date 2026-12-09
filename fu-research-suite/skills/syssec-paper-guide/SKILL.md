@@ -5,7 +5,7 @@ description: Guides three-loop semantic convergence and post-admission prose rea
 
 # Systems and Security Paper Guide
 
-For an existing draft, start Advise / Polish immediately. Preserve claims, numbers and qualifiers in proposed edits. Explore an early idea in an internal memo. For a new research section, Codex freezes the target, RKA evidence and manuscript revision. Claude Code offers a reader path and drafts the full admitted passage. When Codex writes, assign independent evidence checks to Claude Code. The [paper and rebuttal handoff](../grounded-review-and-polish/references/paper-rebuttal-exchange.md) specifies what each role sees.
+For an existing draft, start Advise / Polish immediately. Preserve claims, numbers and qualifiers in proposed edits. Explore an early idea in an internal memo. For a new section, the **Coordinator** freezes the target, RKA evidence and manuscript revision; the Coordinator or a **Heavy Executor (Maker)** drafts admitted prose, and a **Cross-Family Checker** verifies Gate 1 claims/citations/numbers and Gate 3 rendered figures. The [paper and rebuttal handoff](../grounded-review-and-polish/references/paper-rebuttal-exchange.md) specifies each role's packet.
 
 The gate is semantic admission. If the PI has approved the mechanics and wording target of a planned method, draft that description directly in prospective language. Use the approved mechanics as its support. Results or predicted effectiveness require their own evidence or hypothesis and test. A section or paragraph is admitted when three things are confirmed by the PI.
 
