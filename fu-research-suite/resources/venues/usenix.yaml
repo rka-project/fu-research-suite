@@ -1,0 +1,162 @@
+{
+  "cfp_override_rule": "Always verify current cycle CFP/Solicitation first; live call rules override static defaults",
+  "venue": "USENIX Security Symposium",
+  "verify_status": "verify against the current CFP",
+  "format": {
+    "template": "USENIX two-column template",
+    "main_body_pages": "13 pages",
+    "appendices": "Unlimited at submission; 20 total pages at camera-ready.",
+    "anonymity": "double-blind",
+    "cycles": "Two cycles; no Major Revision outcome since 2026."
+  },
+  "required_sections": [
+    {
+      "id": "threat_model",
+      "title": "Threat Model",
+      "kind": "section",
+      "match": [
+        "threat model",
+        "adversary model",
+        "attacker model",
+        "security model",
+        "attack model",
+        "adversarial model"
+      ],
+      "note": "Strongly expected for attack, defense, and system papers. Measurement papers may use a Methodology and Ethics section instead; treat a miss there as advisory.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "ethics_considerations",
+      "title": "Ethics Considerations",
+      "kind": "appendix",
+      "match": [
+        "ethics considerations",
+        "ethical considerations",
+        "ethics",
+        "ethical"
+      ],
+      "note": "Ethics appendix strongly encouraged; explain disclosure when applicable.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "open_science",
+      "title": "Open Science",
+      "kind": "appendix",
+      "match": [
+        "open science"
+      ],
+      "note": "Include the named appendix and explain access or justified omissions.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "ai_use_statement",
+      "title": "AI Usage Statement",
+      "kind": "section",
+      "match": [
+        "ai usage statement"
+      ],
+      "note": "Every Cycle 2 submission describes use or declares none. Identify substantive contributions and how authors verified them.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "portal_only"
+    }
+  ],
+  "other_requirements": [
+    "Artifacts needed to evaluate the contributions should be available to reviewers at submission (anonymized link) unless justified (verify).",
+    "Accepted papers undergo mandatory availability verification. For shareable artifacts obtain the Artifacts Available badge using permanent archival hosting (e.g. Zenodo DOI); a bare GitHub link is insufficient. Explain restricted omissions."
+  ],
+  "review_dimensions": [
+    "Novelty and significance of the security problem and insight",
+    "Soundness of the threat model and its match to the evaluation",
+    "Technical correctness of design and analysis",
+    "Evaluation rigor: adaptive attacks, baselines, realistic settings, overhead methodology",
+    "Clarity of writing and presentation",
+    "Ethics and responsible disclosure",
+    "Reproducibility and artifact availability"
+  ],
+  "adversarial_reviewer_personas": [
+    {
+      "id": "domain_expert",
+      "stance": "CREDIBILITY",
+      "focus": "Is the threat model realistic for the IoT/CPS/system setting, and is the delta over the closest recent work real rather than incremental?"
+    },
+    {
+      "id": "adaptive_skeptic",
+      "stance": "SKEPTIC",
+      "focus": "Would an attacker who knows the defense still win? Is the evaluated attacker weaker than the stated one (TM-7, AA-1 to AA-6)?"
+    },
+    {
+      "id": "ml_methods_reviewer",
+      "stance": "METHODS",
+      "focus": "Arp'22 P1 to P10 for any learned component; data leakage, baselines, base rates."
+    },
+    {
+      "id": "systems_benchmarking_reviewer",
+      "stance": "METHODS",
+      "focus": "KOUWE-B3 checks overhead arithmetic; KOUWE-F4 checks whether a ratio of overheads omits the underlying overheads. Also request absolute baseline measurements for context."
+    },
+    {
+      "id": "measurement_ethics_reviewer",
+      "stance": "ETHICS",
+      "focus": "IRB, responsible disclosure, harm to third parties, artifact release risk."
+    },
+    {
+      "id": "reviewer_2_kill_memo",
+      "stance": "REJECT",
+      "focus": "One strongest rejection argument in about 200 words; a separate agent defends against it."
+    }
+  ],
+  "common_rejection_signals": [
+    "Threat model unrealistic, unstated, or inconsistent with the evaluation (strawman attacker).",
+    "No adaptive attacker evaluation for a defense.",
+    "Incremental over a recent paper the authors do not cite or do not compare against.",
+    "Evaluation limited to simulation or one device while claims are general.",
+    "Overhead reported with benchmarking flaws (subset suites, relative numbers only, no variance).",
+    "Ethics gaps: no disclosure, no IRB for human data, or attacks on third-party systems without safeguards.",
+    "Claims in abstract and introduction stronger than the evidence supports.",
+    "Artifacts not available and no justification given.",
+    "Missing Open Science appendix or ethical concerns left unresolved."
+  ],
+  "verified_cycle": 2027,
+  "verified_on": "2026-12-09",
+  "source_url": "https://www.usenix.org/conference/usenixsecurity27/call-for-papers",
+  "ai_use_disclosure": {
+    "required": true,
+    "where": "HotCRP AI Usage Statement",
+    "note": "Every Cycle 2 submission describes use or declares none. Identify substantive contributions and how authors verified them.",
+    "applies_when": "All Cycle 2 submissions, including those without AI use."
+  },
+  "artifact_policy": "https://www.usenix.org/conference/usenixsecurity27/call-for-artifacts",
+  "review_dimensions_note": "Suite reviewer prompts; consult the official call for its actual criteria."
+}

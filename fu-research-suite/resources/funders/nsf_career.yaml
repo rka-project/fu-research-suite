@@ -1,0 +1,166 @@
+{
+  "cfp_override_rule": "Always verify current cycle CFP/Solicitation first; live call rules override static defaults",
+  "funder": "NSF Faculty Early Career Development Program (CAREER)",
+  "verify_status": "Eligibility, minimum budgets, deadlines, and the department letter format are set by the current CAREER solicitation (verify every item).",
+  "eligibility_and_constraints": [
+    "Single PI; no co-PIs (verify).",
+    "Doctoral degree; untenured assistant professor or equivalent in a tenure-track or equivalent position at the deadline (verify exact wording).",
+    "Up to three competitions; withdrawal before review or return without review does not count.",
+    "Five-year duration.",
+    "Minimum $400,000 including CISE; $500,000 only for BIO, ENG, OPP. Title starts CAREER:.",
+    "Department chair letter confirming eligibility and institutional support, in the solicitation's required format (verify)."
+  ],
+  "required_documents": [
+    {
+      "id": "pappg_standard_set",
+      "title": "All PAPPG documents",
+      "note": "See nsf_pappg.yaml."
+    },
+    {
+      "id": "integrated_plan",
+      "title": "Project Description with integrated research and education plan",
+      "limit": "15 pages (verify)",
+      "note": "Research and education integrated, with a five-year timeline that interleaves both."
+    },
+    {
+      "id": "department_letter",
+      "title": "Departmental Letter",
+      "note": "One signed Departmental Letter (up to two pages) addresses eligibility, institutional support and mentoring. Separate letters of collaboration use the prescribed single-sentence statement of intent."
+    },
+    {
+      "id": "results_from_prior_support",
+      "title": "Results from Prior NSF Support",
+      "note": "When applicable under the PAPPG."
+    }
+  ],
+  "content_expectations": [
+    "Integration matrix: research thrusts by education activities; every non-empty cell names the research artifact the activity uses (GA-02).",
+    "Each year has at least one research and one education milestone.",
+    "Education assessment with concrete instruments (pre/post measures, adoption counts, student outcomes).",
+    "A long-term career vision that the five-year plan builds toward, not a list of papers (GA-01)."
+  ],
+  "review_dimensions": [
+    "Intellectual Merit: potential to advance knowledge",
+    "Broader Impacts: potential to benefit society and contribute to specific desired outcomes",
+    "Review element: extent to which activities explore creative, original, or potentially transformative concepts",
+    "Review element: whether the plan is well reasoned, well organized, based on a sound rationale, and includes a mechanism to assess success",
+    "Review element: qualifications of the individual, team, or organization",
+    "Review element: adequacy of resources available",
+    "Integration of research and education",
+    "Potential of the PI as an academic role model in research and education"
+  ],
+  "adversarial_reviewer_personas": [
+    {
+      "id": "primary_expert",
+      "stance": "CREDIBILITY",
+      "focus": "Threat model realism, novelty over recent work, incremental-paper-trail risk (GA-01)."
+    },
+    {
+      "id": "secondary_adjacent_cise",
+      "stance": "ACCESSIBILITY",
+      "focus": "Can a reviewer from systems or ML restate the goal, gap, and thrusts after the first three pages?"
+    },
+    {
+      "id": "skeptic",
+      "stance": "SKEPTIC",
+      "focus": "Kill memo: the single strongest reason not to fund, about 200 words."
+    },
+    {
+      "id": "program_officer",
+      "stance": "PORTFOLIO",
+      "focus": "Fit to the solicitation and portfolio; budget matched to scope and solicitation."
+    },
+    {
+      "id": "education_bi_reviewer",
+      "stance": "INTEGRATION",
+      "focus": "Stapled-on test, integration matrix, BI logic model, assessment instruments."
+    }
+  ],
+  "common_rejection_signals": [
+    "Thrusts read as the next few papers with no unifying question (GA-01).",
+    "Thrusts depend on each other with no fallback (GA-04).",
+    "Evaluation plan cannot fail (GA-14).",
+    "Broader Impacts generic, with no activities or assessment (GA-06).",
+    "Preliminary results overstated or unsupported (GA-08).",
+    "A review criterion cannot be located in the text (GA-07).",
+    "Budget and plan disagree (GA-09).",
+    "Education plan stapled on; deleting the research would not change it (GA-02).",
+    "Education activities without assessment or timeline.",
+    "Career vision indistinguishable from a standard research grant.",
+    "Ineligibility or missing department letter (return without review)."
+  ],
+  "verified_on": "2026-12-09",
+  "required_sections": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "kind": "section",
+      "match": [
+        "overview"
+      ],
+      "note": "Check this component in the Project Summary.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript",
+      "applies_to_document": [
+        "project_summary"
+      ]
+    },
+    {
+      "id": "intellectual_merit",
+      "title": "Intellectual Merit",
+      "kind": "section",
+      "match": [
+        "intellectual merit"
+      ],
+      "note": "Check this component in the Project Summary.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript",
+      "applies_to_document": [
+        "project_summary"
+      ]
+    },
+    {
+      "id": "broader_impacts",
+      "title": "Broader Impacts",
+      "kind": "section",
+      "match": [
+        "broader impacts"
+      ],
+      "note": "Broader Impacts is a component of the Summary and a separately labeled section in the Description. Check the indicated document.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript",
+      "applies_to_document": [
+        "project_summary",
+        "project_description"
+      ]
+    }
+  ],
+  "verified_against": "NSF 22-586",
+  "source_url": "https://www.nsf.gov/funding/opportunities/career-faculty-early-career-development-program/nsf22-586/solicitation",
+  "review_dimensions_note": "The official merit criteria are Intellectual Merit and Broader Impacts. The remaining items help apply these criteria to a CAREER proposal.",
+  "deadline_rule": "Fourth Wednesday in July. Confirm the program page for the target competition."
+}

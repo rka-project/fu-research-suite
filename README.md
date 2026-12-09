@@ -1,0 +1,30 @@
+# Fu Research & Authoring Suite
+
+An Antigravity plugin for PI-led systems research, academic writing and scientific figures. It works with [RKA Core](https://github.com/rka-project/rka-core), and follows the authoring principles of [RKA Writer](https://github.com/rka-project/rka-writer).
+
+When a consequential choice is open, the suite shows two small samples based on the same material: two opening sentences for a paper, two argument outlines for a proposal, or two wireframes for a figure. It compares what each gains and costs, recommends one, and waits for the PI before substantial production. Approved prose and specified small edits proceed directly.
+
+At a cross-agent handoff, the coordinator records the bounded claim, evidence location, open question and artifact revision in RKA. The next agent gets the project and journal IDs. Drafts and routine sentence edits stay in the manuscript workspace. Reviewers can check a frozen claim, recompute a metric or inspect the actual figure render, and the coordinator links material findings back to the handoff.
+
+## Install
+
+From a clone of this repository, copy the `fu-research-suite/` directory into your Antigravity global plugins directory. For a fresh macOS installation:
+
+```sh
+mkdir -p "$HOME/.gemini/config/plugins"
+cp -R fu-research-suite "$HOME/.gemini/config/plugins/"
+```
+
+For an upgrade, first move the previously installed plugin to a backup directory outside the discovery path, then copy the new one in its place. The local figure/search and validation scripts use Python's standard library. RKA handoffs need a configured RKA Core 3.1 MCP connection. External Codex or Claude calls require access to the selected client.
+
+## What is here
+
+| Path | Contents |
+|---|---|
+| [fu-research-suite/](fu-research-suite/) | Installable plugin, four skills, shared rules, validators and references |
+| [tests/](tests/) | Offline compatibility and behavioral regressions for the shipped files |
+| [integration/sparse_handoff.py](integration/sparse_handoff.py) | Optional RKA Core integration rehearsal using a disposable database and separate deterministic worker processes |
+
+Run `python3 tests/test_suite.py` from the repository root. To run the optional integration rehearsal, use the interpreter of an installed RKA Core 3.1.0 environment: `python -B integration/sparse_handoff.py`. It uses the real Core MCP handlers and SQLite in a temporary project and disables network access.
+
+[Plugin guide](fu-research-suite/README.md) · [Copyright, credits, and third-party terms](fu-research-suite/NOTICE.md)

@@ -1,0 +1,131 @@
+{
+  "cfp_override_rule": "Always verify current cycle CFP/Solicitation first; live call rules override static defaults",
+  "venue": "International Conference on Learning Representations (ICLR)",
+  "verify_status": "verify against the current CFP",
+  "format": {
+    "template": "ICLR LaTeX style (single column)",
+    "main_body_pages": "9 pages at submission; 10 pages at rebuttal and camera-ready.",
+    "appendices": "Place optional appendices after the bibliography. Reviewers may skip them.",
+    "anonymity": "double-blind on OpenReview with public reviews and discussion",
+    "cycles": "one deadline per year"
+  },
+  "required_sections": [
+    {
+      "id": "ethics_statement",
+      "title": "Ethics Statement",
+      "kind": "section",
+      "match": [
+        "ethics statement",
+        "ethics",
+        "ethical"
+      ],
+      "note": "Authors are encouraged to address relevant ethics questions in an optional statement of up to one page.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "reproducibility_statement",
+      "title": "Reproducibility Statement",
+      "kind": "section",
+      "match": [
+        "reproducibility statement",
+        "reproducibility"
+      ],
+      "note": "Strongly encouraged; point to code, data, and appendix sections that support reproduction (verify).",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "ai_use_statement",
+      "title": "AI use statement",
+      "kind": "section",
+      "match": [
+        "ai use statement"
+      ],
+      "note": "Include this section for every submission, outside the page limit.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript"
+    }
+  ],
+  "other_requirements": [
+    "Check the current LLM-use disclosure policy (verify).",
+    "Reviewers expect threat models for adversarial-ML papers even though no section is mandated."
+  ],
+  "review_dimensions": [
+    "Soundness of claims and experiments",
+    "Novelty relative to recent ML literature",
+    "Significance to the learning community",
+    "Clarity",
+    "Reproducibility",
+    "Strength of adversarial evaluation for robustness or attack claims"
+  ],
+  "adversarial_reviewer_personas": [
+    {
+      "id": "ml_theory_reviewer",
+      "stance": "RIGOR",
+      "focus": "Are assumptions explicit and do guarantees follow? Is the threat model formalized?"
+    },
+    {
+      "id": "empirical_ml_reviewer",
+      "stance": "METHODS",
+      "focus": "Baselines, ablations, seeds, variance, compute budget parity."
+    },
+    {
+      "id": "adaptive_attack_reviewer",
+      "stance": "SKEPTIC",
+      "focus": "Gradient masking, obfuscated gradients, adaptive attacks against the defense."
+    },
+    {
+      "id": "security_outsider",
+      "stance": "ACCESSIBILITY",
+      "focus": "Can an ML reader understand why the security setting matters without systems background?"
+    },
+    {
+      "id": "reviewer_2_kill_memo",
+      "stance": "REJECT",
+      "focus": "Single strongest rejection argument."
+    }
+  ],
+  "common_rejection_signals": [
+    "Robustness claims evaluated only against non-adaptive attacks.",
+    "Missing strong or recent baselines; unequal tuning budget.",
+    "No variance across seeds.",
+    "Security motivation that does not match the evaluated threat model.",
+    "Limited novelty over concurrent ML work."
+  ],
+  "verified_cycle": 2027,
+  "verified_on": "2026-12-09",
+  "source_url": "https://iclr.cc/Conferences/2027/AuthorGuidelines",
+  "ai_use_disclosure": {
+    "required": true,
+    "where": "AI use statement in manuscript",
+    "note": "Include this section for every submission, outside the page limit.",
+    "applies_when": "Every submitted paper includes the statement."
+  },
+  "review_dimensions_note": "Suite reviewer prompts; consult the official call for its actual criteria.",
+  "ai_policy_url": "https://iclr.cc/Conferences/2027/AIPolicyForAuthors"
+}

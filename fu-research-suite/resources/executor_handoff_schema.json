@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fu-research-suite/resources/executor_handoff_schema.json",
+  "title": "Executor handoff report",
+  "description": "Structured final report from a headless Codex CLI (codex exec --output-schema) or Claude Code (claude -p --json-schema) run. Strict-mode compatible: every property is required and every object sets additionalProperties false; optional values use nullable types. The orchestrator verifies artifacts and diffs directly before calling submit_report; this report is a claim to check, not evidence.",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "partial",
+        "blocked",
+        "failed"
+      ]
+    },
+    "executor_tool": {
+      "type": "string",
+      "description": "For example codex or claude_code."
+    },
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Executor session id for resumption, or null if unavailable."
+    },
+    "base_commit_sha": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Commit the work started from (7-64 hex chars)."
+    },
+    "commit_sha": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Final HEAD after the work, or null if nothing was committed."
+    },
+    "modified_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "commands_run": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "artifact_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content_hash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For example sha256:<hex>, or null."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "content_hash",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rka_run_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "run_ ids created or transitioned. Return [] when the executor lacks RKA access. Brain records verified artifacts before closure."
+    },
+    "rka_observation_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "obs_ ids recorded. Return [] when the executor lacks RKA access. Brain records verified artifacts before closure."
+    },
+    "metrics_summary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "value_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Use when the value is not a single number, for example a bound such as '> 3000'."
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "condition": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Platform, workload, attacker budget, or dataset under which the value holds."
+          },
+          "artifact_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Raw output the value was read from."
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "value_text",
+          "unit",
+          "condition",
+          "artifact_path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "anomalies_and_limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "status",
+    "executor_tool",
+    "session_id",
+    "base_commit_sha",
+    "commit_sha",
+    "modified_files",
+    "commands_run",
+    "artifact_refs",
+    "rka_run_ids",
+    "rka_observation_ids",
+    "metrics_summary",
+    "anomalies_and_limitations",
+    "open_questions"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,327 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Grounded expression audit for admitted manuscript and proposal prose. Each check is an inspection prompt, not a detector. A pattern match alone is never a finding: a finding must show its effect on this reader and this admitted intent, with an exact quote and a source or contract basis. Findings are written to resources/finding_schema.json with category set to the check id.",
+  "inputs_required": [
+    "The selected span and its document revision.",
+    "The paragraph contract and sentence intents the span realizes.",
+    "The RKA claims, evidence, and claim_scope conditions the span depends on (claim_verification_pack).",
+    "Active Term Locks.",
+    "The reader contract (venue or panel, assumed background).",
+    "Any endorsed author style preference, with its scope.",
+    "Neighboring paragraphs, read-only."
+  ],
+  "missing_context_rule": "If an input is missing, report the check as unassessed for that span. Do not reconstruct the missing evidence, scope, or intent from the prose itself.",
+  "allowed_outputs": [
+    "An anchored list of findings.",
+    "A justified Pass / No change for the span."
+  ],
+  "forbidden_outputs": [
+    "Rewritten text inside the audit itself (repairs are proposed separately, after routing).",
+    "New evidence, new citations, or stronger claims.",
+    "Term changes outside the Term Lock process.",
+    "Self-approval of any repair.",
+    "An AI-likeness score, an author ranking, or a quota of findings."
+  ],
+  "explicit_non_rules": [
+    {
+      "id": "NR-1",
+      "rule": "No AI-word blacklist.",
+      "reason": "A word such as 'leverage', 'robust', or 'novel' is a finding only when, in context, it inflates importance (E1), hides an actor (E4), or swaps a locked term (terminology). The same word can be precise elsewhere."
+    },
+    {
+      "id": "NR-2",
+      "rule": "No dash or punctuation ban.",
+      "reason": "Punctuation is a finding only when it breaks a venue rule, a protected span, or a quantitative operator (H1). Em dashes, semicolons, and colons are not defects by themselves."
+    },
+    {
+      "id": "NR-3",
+      "rule": "No sentence-length quota or vocabulary-diversity target.",
+      "reason": "Length and diversity statistics are observations. A long sentence that carries one mechanism step clearly is fine; a short one that hides the actor is not."
+    },
+    {
+      "id": "NR-4",
+      "rule": "No minimum number of findings and no mandatory polish pass.",
+      "reason": "Pass / No change is a valid, complete result. Manufacturing findings to show effort is itself a defect of the review."
+    },
+    {
+      "id": "NR-5",
+      "rule": "No automatic paragraph restructuring.",
+      "reason": "A split, merge, or change of paragraph function reopens the discourse plan; it is not an expression repair."
+    },
+    {
+      "id": "NR-6",
+      "rule": "No global alias replacement by regex.",
+      "reason": "The same string can name different concepts. Term identity is checked against Term Locks and concept versions, one occurrence at a time."
+    }
+  ],
+  "finding_requirements": [
+    "id and document revision",
+    "exact_quote (verbatim span) and location",
+    "category (EXPR-E1 through EXPR-E7, EXPR-H1 or EXPR-H2)",
+    "basis_id: the RKA claim, scope condition, Term Lock, paragraph contract, or endorsed preference the finding rests on",
+    "reader_consequence: what this reader misunderstands or must work out",
+    "severity with uncertainty",
+    "responsible_layer from the routing table",
+    "protected_meaning: what any repair must keep",
+    "repair_options: the smallest allowed repair scope, possibly including no change"
+  ],
+  "checks": [
+    {
+      "id": "E1",
+      "name": "Inflated importance and vague authority",
+      "inspect": "Significance claims, gap claims, and appeals to authority ('widely recognized', 'critical', 'unprecedented', 'experts agree').",
+      "question": "Does the sentence imply more importance, generality, or support than the selected evidence and citations provide?",
+      "evidence_required_to_flag": [
+        "The RKA claim or citation the sentence leans on, and its claim_ladder level or the cited source's actual statement.",
+        "A specific mismatch: a broader population, a stronger verb, or an authority not present in the cited source."
+      ],
+      "not_a_finding": [
+        "A bounded contribution statement that matches the evidence level.",
+        "An attributed, supported interpretation ('Prior measurements of Zigbee hubs report ...' with the citation).",
+        "Motivation that names a concrete setting and consequence, even if forcefully worded."
+      ],
+      "default_responsible_layer": "science",
+      "secondary_layer_rule": "Route to expression only when removing the dressing leaves the supported claim exactly intact.",
+      "security_example": {
+        "flagged": "Acoustic injection is a critical, industry-wide threat to every voice-controlled device.",
+        "basis": "RKA evidence covers one smart-speaker model in one room (single_setting_verified).",
+        "not_flagged": "Ultrasonic injection lets an attacker issue commands that the device owner cannot hear, which matters for smart speakers that control door locks."
+      }
+    },
+    {
+      "id": "E2",
+      "name": "Staged openings, contrasts, and closing lessons",
+      "inspect": "'In today's world', 'It is not X, it is Y', setup questions, and paragraph-ending morals.",
+      "question": "Does this rhetorical move add a real distinction or needed orientation, or does it repeat a point already established?",
+      "evidence_required_to_flag": [
+        "The paragraph contract showing the move is not one of its jobs, or the earlier location where the point was already made.",
+        "The reader consequence (extra reading with no new distinction)."
+      ],
+      "not_a_finding": [
+        "A contrast that separates the paper's threat model from a commonly confused one.",
+        "Necessary signposting at a section boundary.",
+        "A closing consequence the reader needs for the next section."
+      ],
+      "default_responsible_layer": "discourse",
+      "secondary_layer_rule": "Expression only if the sentence intent stays fixed and the repair is local.",
+      "security_example": {
+        "flagged": "Security is not just about attacks; it is about trust. This is why trust matters.",
+        "basis": "Paragraph contract for the introduction's gap paragraph; no distinction is drawn that the gap needs.",
+        "not_flagged": "This is not a jamming attack: the spoofer leaves the sensor's signal intact and adds a forged return that the perception stack accepts."
+      }
+    },
+    {
+      "id": "E3",
+      "name": "Mechanical parallelism and repeated openings",
+      "inspect": "Triplets, repeated sentence starts, list-like prose, uniform rhythm.",
+      "question": "Does repetition hide that the items stand in different relationships, or create needless reading work?",
+      "evidence_required_to_flag": [
+        "The differing relationships the parallel form flattens (for example, one item is a cause and another a condition).",
+        "Or the concrete reading cost, located in the span."
+      ],
+      "not_a_finding": [
+        "Three genuine, parallel findings.",
+        "Deliberate parallel comparison across baselines or devices.",
+        "Repeated canonical terms required by Term Locks."
+      ],
+      "default_responsible_layer": "expression",
+      "secondary_layer_rule": "If the issue is purely the author's rhythm preference, route to preference_no_change.",
+      "security_example": {
+        "flagged": "Our monitor is fast, our monitor is accurate, and our monitor is deployable.",
+        "basis": "Sentence intent: overhead depends on scan cycle; accuracy is measured on one PLC. The parallel form erases the condition.",
+        "not_flagged": "The relay succeeded on lock A, failed on lock B, and was not attempted on lock C because its firmware was unavailable."
+      }
+    },
+    {
+      "id": "E4",
+      "name": "Hidden actors and vague relationships",
+      "inspect": "Agentless passives, noun chains, 'impacts', 'enables', 'leverages', 'is associated with' where a specific relation is known.",
+      "question": "Can the reader tell who acts on what, when, and which relation (cause, correlation, condition) the evidence supports?",
+      "evidence_required_to_flag": [
+        "The actor and relation as recorded in the RKA claim or method description.",
+        "A demonstration that the sentence leaves them unrecoverable for this reader."
+      ],
+      "not_a_finding": [
+        "Passive voice where the actor is irrelevant or obvious (the firmware was extracted).",
+        "Association wording when causality is not established (correct per claim_ladder).",
+        "A precise nominal term of art (control-flow integrity, return-oriented programming)."
+      ],
+      "default_responsible_layer": "expression",
+      "secondary_layer_rule": "Route to science if the relationship itself is unknown in RKA; do not supply a cause in prose.",
+      "security_example": {
+        "flagged": "Sensor trust degradation enablement is leveraged to impact the fusion pipeline.",
+        "basis": "Method record: the attacker injects forged LiDAR returns; the fusion module weights LiDAR above camera at night.",
+        "not_flagged": "The forged returns raise the LiDAR track's confidence, and at night the fusion module weights that track above the camera's."
+      }
+    },
+    {
+      "id": "E5",
+      "name": "Stacked qualifiers",
+      "inspect": "Clusters such as 'may potentially in some cases', 'relatively somewhat', 'arguably likely'.",
+      "question": "Can redundant qualifier wording be removed without changing uncertainty, scope, or attribution?",
+      "evidence_required_to_flag": [
+        "The claim_scope and claim_ladder level showing which qualifier carries the actual uncertainty.",
+        "The redundant copies, identified one by one."
+      ],
+      "not_a_finding": [
+        "Necessary 'may', 'only', or 'under condition X' statements.",
+        "Protected qualifiers listed in claim_ladder.yaml for the claim's level.",
+        "Negative results and stated limits."
+      ],
+      "default_responsible_layer": "science",
+      "secondary_layer_rule": "Scope review comes first. Only after the protected qualifier is identified does removal of the remaining copies become an expression repair.",
+      "security_example": {
+        "flagged": "The filter may potentially reduce, in some cases, a portion of injection attempts.",
+        "basis": "claim_scope: tested on three hub platforms with the adaptive suite; protected qualifier 'across the tested platforms'.",
+        "not_flagged": "The filter blocked injections only when the payload arrived through the voice channel."
+      }
+    },
+    {
+      "id": "E6",
+      "name": "Chat residue and decorative formatting",
+      "inspect": "'Here is the revised', 'Certainly!', 'I hope this helps', markdown fences or bold inside LaTeX, emoji, gratuitous headings or bullet lists in prose sections.",
+      "question": "Does a wrapper, label, or decoration interfere with the document's purpose?",
+      "evidence_required_to_flag": [
+        "The exact residue string or formatting element.",
+        "The venue rule or document purpose it conflicts with."
+      ],
+      "not_a_finding": [
+        "Quotations of user or LLM output that are part of the study (for example, a prompt-injection transcript).",
+        "Required headings (Ethics Considerations, Open Science, Broader Impacts).",
+        "Definitions, ranges, mathematical notation, and meaningful typography."
+      ],
+      "default_responsible_layer": "expression",
+      "secondary_layer_rule": "Respect protected spans and venue formatting rules; never edit inside a quoted artifact.",
+      "security_example": {
+        "flagged": "Here is the revised threat model section: ```latex",
+        "basis": "Chat wrapper and markdown fence inside a .tex file; verify_prose_fidelity.py scan reports it.",
+        "not_flagged": "The agent replied: \"Certainly! Unlocking the front door now.\" (a quoted transcript in the evaluation)."
+      }
+    },
+    {
+      "id": "E7",
+      "name": "Reader mismatch",
+      "inspect": "Re-explaining settled context; undefined acronyms; implementation detail before the reader knows the task; assumed domain knowledge outside the venue's audience.",
+      "question": "Does the passage repeat what this reader already has, or assume what this reader lacks at this point?",
+      "evidence_required_to_flag": [
+        "The reader contract (venue, panel composition, assumed background).",
+        "The location where the context was first established, or the missing prerequisite."
+      ],
+      "not_a_finding": [
+        "An explanation needed in this section, even if it is familiar to the author.",
+        "A brief recap at the start of the evaluation that retrieves the threat model.",
+        "Method detail in the Design section."
+      ],
+      "default_responsible_layer": "discourse",
+      "secondary_layer_rule": "An undefined acronym with an otherwise correct sentence is an expression repair.",
+      "security_example": {
+        "flagged": "We hook the ISR via the NVIC vector table remap before the TrustZone-M NSC veneer.",
+        "basis": "Introduction for an NSF SaTC panel with ML and policy reviewers; none of these terms is defined yet.",
+        "not_flagged": "The same sentence in the Implementation section of a USENIX Security paper, after the architecture figure defines each component."
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Quantitative meaning preservation",
+      "inspect": "Every number, comparator, unit, denominator, condition, and uncertainty in a revised span, compared against the base revision and the RKA observation.",
+      "question": "Does the revision keep the value, metric, unit, denominator, comparator, condition, and uncertainty of each quantitative statement?",
+      "sub_checks": [
+        "Comparator: a strict lower bound ('> 3,000', 'more than') is not an exact value; '<=' is not '<'; approximate ('~', 'about') is not equal.",
+        "Bound type: an upper bound is not an observed mean; a worst case is not a typical case.",
+        "Unit and scale: ms vs s, KB vs KiB, percent vs percentage points.",
+        "Denominator: false-positive rate per benign sample vs per hour vs per device; success rate per attempt vs per target.",
+        "Metric identity: a preserved number attached to a different metric (precision reported as accuracy).",
+        "Condition: the distance, budget, platform, or workload under which the number holds.",
+        "Uncertainty: variance, confidence interval, number of runs.",
+        "Comparison anchor: 'X% lower' needs the baseline it is lower than."
+      ],
+      "evidence_required_to_flag": [
+        "Base and revised spans side by side (verify_prose_fidelity.py diff reports literal drift).",
+        "The RKA observation (experiment_observations) holding the value, unit, and conditions."
+      ],
+      "not_a_finding": [
+        "Reformatting with identical meaning (3000 to 3,000; 0.5 to 50% when the metric is a proportion and the denominator is unchanged).",
+        "Moving a number to a table with an explicit pointer, when the sentence keeps its comparator."
+      ],
+      "default_responsible_layer": "science",
+      "secondary_layer_rule": "Token matching is not enough. A deterministic diff covers declared literals; interpretation is checked against the evidence. Always route drift to science/evidence review, never to style.",
+      "security_example": {
+        "flagged": "Base: 'the relay succeeds at distances greater than 30 m'. Revised: 'the relay succeeds at 30 m'.",
+        "basis": "Observation records a strict lower bound across trials; the revision turns it into a point value.",
+        "not_flagged": "Base: 'more than 30 m'. Revised: 'beyond 30 m'."
+      }
+    },
+    {
+      "id": "H2",
+      "name": "No invented mechanism, algorithm, or complexity",
+      "inspect": "Revisions that compress or rephrase method descriptions, explanations of results, or performance claims.",
+      "question": "Does the revision introduce a data structure, algorithm, causal mechanism, complexity bound (such as O(1) or constant-time), or guarantee that is absent from the selected evidence?",
+      "evidence_required_to_flag": [
+        "The new mechanism, structure, complexity, or guarantee term in the revised span.",
+        "Its absence from the RKA method record, code artifact (add_evidence_locator), or claim."
+      ],
+      "not_a_finding": [
+        "Naming a mechanism that is recorded in RKA and in the artifact.",
+        "Removing version narration ('we first tried X, then switched to Y') without adding anything."
+      ],
+      "default_responsible_layer": "science",
+      "secondary_layer_rule": "Unknown is not permission to fill in a plausible implementation. Fluent wording and author preference never supply proof.",
+      "security_example": {
+        "flagged": "Base: 'the monitor checks each ladder-logic block against a stored hash'. Revised: 'the monitor checks blocks in constant time using a Bloom filter'.",
+        "basis": "Code artifact uses a linear table of SHA-256 digests; no Bloom filter and no complexity measurement exist.",
+        "not_flagged": "Base: 'after several redesigns, we settled on per-block hashing'. Revised: 'the monitor hashes each block'."
+      }
+    }
+  ],
+  "routing_table": [
+    {
+      "finding": "Unsupported scope, missing evidence, overclaimed verb, quantitative drift, or invented mechanism",
+      "route": "science",
+      "action": "Reopen the scientific commitment: check claim_verification_pack and claim_scope; collect evidence via a mission or narrow the claim with set_claim_scope.",
+      "do_not": "Rescue it with stronger rhetoric, a synonym of equal strength, or an invented citation."
+    },
+    {
+      "finding": "Missing warrant, wrong paragraph job, duplicate reader move, or reader mismatch at the section level",
+      "route": "discourse",
+      "action": "Revise the paragraph contract or outline, review impact on dependent intents, then regenerate the selected admitted intents one at a time.",
+      "do_not": "Hide the missing reasoning behind 'therefore' or 'thus'."
+    },
+    {
+      "finding": "Concept conflation, synonym drift against a Term Lock, or a new distinction",
+      "route": "terminology",
+      "action": "Open a term proposal; if the distinction changes scope, also route to science.",
+      "do_not": "Replace a word globally."
+    },
+    {
+      "finding": "Same-meaning clarity defect within one admitted intent",
+      "route": "expression",
+      "action": "Propose a one-intent repair with protected meaning stated; produce a 7-axis change report (change_report_7axis.json).",
+      "do_not": "Rewrite the surrounding paragraph or section."
+    },
+    {
+      "finding": "Personal preference only",
+      "route": "preference_no_change",
+      "action": "Offer a local edit the author may accept, or record an optional scoped calibration with separate consent.",
+      "do_not": "Make it a scientific blocker or a universal style rule."
+    },
+    {
+      "finding": "Correct and readable passage",
+      "route": "preference_no_change",
+      "action": "Record Pass / No change.",
+      "do_not": "Manufacture work to satisfy a review loop."
+    }
+  ],
+  "routing_layers": {
+    "science": "Claims, evidence, scope, quantitative meaning, mechanisms. Owner: RKA records and the PI.",
+    "discourse": "Paragraph contracts, outline, reader path, warrants.",
+    "terminology": "Term Locks and concept identity.",
+    "expression": "Wording of one admitted intent with meaning held fixed.",
+    "preference_no_change": "No required change; optional local preference or a justified pass. Not a valid responsible_layer in a finding; record it as disposition no_change."
+  },
+  "stop_and_reopen": [
+    "Before a repair, name the defect and the condition that would show it is resolved; after the repair, check that condition and the protected meaning.",
+    "If the same span fails twice, stop polishing and ask whether the problem is evidence, warrant, reader path, or concept.",
+    "No universal revision count, metadiscourse quota, or preferred vocabulary distribution.",
+    "Automated checks drive revision options; they never acquit. Submission sign-off is record_decision with decided_by pi."
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "source": {
+    "citation": "D. Arp, E. Quiring, F. Pendlebury, A. Warnecke, F. Pierazzi, C. Wressnegger, L. Cavallaro, K. Rieck. Dos and Don'ts of Machine Learning in Computer Security. USENIX Security Symposium, 2022.",
+    "note": "Stage names and pitfall identifiers follow the paper. Examples are illustrative, and diagnostic questions and remedies include suite-specific extensions.",
+    "url": "https://www.usenix.org/conference/usenixsecurity22/presentation/arp"
+  },
+  "applies_to": "Any paper or proposal in which a learned model detects, classifies, attributes, or attacks (ML-for-security), and security-of-ML papers whose evaluation uses learned components.",
+  "usage": [
+    "Check every pitfall. For each, record either 'handled in Section X' with the evidence, or 'not applicable because ...'. Verify applicability first.",
+    "At design time, write the remedy into create_experiment (baselines, metrics, success_criteria, failure_criteria) and into claim_scope conditions.",
+    "After runs, record one record_execution_audit check per mapped dimension, citing the pitfall id in the note.",
+    "A finding uses category ARP-P1..ARP-P10 in finding_schema.json and is routed to science."
+  ],
+  "stages": [
+    {
+      "id": "data_collection_and_labeling",
+      "title": "Data collection and labeling",
+      "pitfalls": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "id": "system_design_and_learning",
+      "title": "System design and learning",
+      "pitfalls": [
+        "P3",
+        "P4",
+        "P5"
+      ]
+    },
+    {
+      "id": "performance_evaluation",
+      "title": "Performance evaluation",
+      "pitfalls": [
+        "P6",
+        "P7",
+        "P8"
+      ]
+    },
+    {
+      "id": "deployment_and_operation",
+      "title": "Deployment and operation",
+      "pitfalls": [
+        "P9",
+        "P10"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "id": "P1",
+      "stage": "data_collection_and_labeling",
+      "name": "Sampling bias",
+      "description": "The collected data does not represent the real distribution of the security problem: sources, time periods, device types, or class proportions differ from deployment.",
+      "check_questions": [
+        "Where, when, and from which sources or devices was each class collected?",
+        "Do benign and malicious samples come from different sources, collection environments, or time periods?",
+        "Does the test distribution match the deployment distribution in device models, firmware versions, and class ratio?",
+        "Is any subpopulation (a vendor, protocol, or region) missing or overrepresented?"
+      ],
+      "security_example": {
+        "domain": "IoT malware detection",
+        "case": "Malicious samples come from a honeypot farm of ARM routers, benign samples from vendor firmware for x86 gateways. The classifier separates architectures, not behavior."
+      },
+      "rka_audit_dimensions": [
+        "data_leakage",
+        "scope_alignment"
+      ],
+      "remedies": [
+        "Collect both classes from the same sources and periods, or document the difference as a claim_scope dataset condition.",
+        "Report per-source or per-vendor results.",
+        "Restrict the claim to the sampled population (claim_ladder: observational or single setting)."
+      ]
+    },
+    {
+      "id": "P2",
+      "stage": "data_collection_and_labeling",
+      "name": "Label inaccuracy",
+      "description": "Ground-truth labels are wrong, unstable, or noisy (for example, antivirus-vote labels that change over time), and the effect on results is not considered.",
+      "check_questions": [
+        "What produced the labels, and how was their accuracy checked?",
+        "How do labels change if relabeled later or with a different threshold (for example, AV detection count)?",
+        "Has sensitivity to label noise been measured?",
+        "Are 'benign' samples actually verified benign, or just unflagged?"
+      ],
+      "security_example": {
+        "domain": "NIDS",
+        "case": "Flows are labeled malicious if an IDS rule fired at capture time. Rules updated later reveal that part of the 'benign' traffic was a slow scan."
+      },
+      "rka_audit_dimensions": [
+        "data_leakage",
+        "metric_correctness"
+      ],
+      "remedies": [
+        "Describe the labeling process and its known error.",
+        "Relabel a sample manually and report agreement.",
+        "Evaluate robustness to label noise or to label-date shifts.",
+        "Record the labeling source as a claim_scope dataset condition."
+      ]
+    },
+    {
+      "id": "P3",
+      "stage": "system_design_and_learning",
+      "name": "Data snooping",
+      "description": "Test, temporal, and selective snooping expose information unavailable at decision time. The model is trained or tuned with information that would not be available in practice: test data in training or preprocessing, future samples in a time-dependent task, or selection informed by the test set.",
+      "check_questions": [
+        "Is the split temporal when the threat evolves over time (no training sample newer than any test sample)?",
+        "Were normalization, feature selection, or vocabulary built on the full dataset?",
+        "Were duplicates or near-duplicates (same malware family, same device session) spread across train and test?",
+        "Was the dataset filtered using knowledge of test outcomes?"
+      ],
+      "security_example": {
+        "domain": "Malware classification",
+        "case": "A random split places variants of the same 2024 family in both training and test, while deployment sees new families. A time-aware split lowers detection sharply."
+      },
+      "rka_audit_dimensions": [
+        "data_leakage",
+        "reproducibility"
+      ],
+      "remedies": [
+        "Use temporally consistent splits and group splits by family, device, or session.",
+        "Fit all preprocessing on training data only.",
+        "Write the split policy into create_experiment and audit it with a data_leakage check."
+      ]
+    },
+    {
+      "id": "P4",
+      "stage": "system_design_and_learning",
+      "name": "Spurious correlations",
+      "description": "Artifacts unrelated to the security problem give the model a shortcut, so it learns the artifact instead of the security signal.",
+      "check_questions": [
+        "Could the classes be separated by collection artifacts (compiler, packer, capture tool, timestamp, network address, device model)?",
+        "Has an explanation method or feature ablation shown what the model relies on?",
+        "Does performance survive when the suspected artifact is removed or randomized?"
+      ],
+      "security_example": {
+        "domain": "CPS anomaly detection",
+        "case": "Attack traces in a water-treatment testbed were recorded on a different day with a different PLC scan rate. The detector keys on the scan rate."
+      },
+      "rka_audit_dimensions": [
+        "scope_alignment",
+        "data_leakage"
+      ],
+      "remedies": [
+        "Apply explanation or ablation to identify relied-on features.",
+        "Control for known artifacts in collection, or remove them and re-evaluate.",
+        "Report the artifact analysis in the paper."
+      ]
+    },
+    {
+      "id": "P5",
+      "stage": "system_design_and_learning",
+      "name": "Biased parameter selection",
+      "description": "Final hyperparameters, thresholds, or design choices depend on the test set, so reported performance is optimistic.",
+      "check_questions": [
+        "Was there a separate validation set for tuning?",
+        "Was the detection threshold chosen by looking at test results?",
+        "Were model variants compared on the test set and the best one reported?"
+      ],
+      "security_example": {
+        "domain": "Acoustic injection detection on MEMS microphones",
+        "case": "The spectral threshold for flagging ultrasonic carriers was set to the value that maximized F1 on the test recordings."
+      },
+      "rka_audit_dimensions": [
+        "data_leakage",
+        "reproducibility"
+      ],
+      "remedies": [
+        "Hold out a validation set; tune only there.",
+        "Fix the threshold before touching test data and record it in the experiment plan.",
+        "Report all variants tried, or use nested cross-validation."
+      ]
+    },
+    {
+      "id": "P6",
+      "stage": "performance_evaluation",
+      "name": "Inappropriate baseline",
+      "description": "The evaluation omits or weakens baselines, especially simple non-learning methods, so the gain from the proposed model is unclear.",
+      "check_questions": [
+        "Is there a simple baseline (signature, rule, threshold, linear model) and the strongest prior method?",
+        "Are baselines tuned with the same effort and data?",
+        "Would a simple method reach similar performance?"
+      ],
+      "security_example": {
+        "domain": "BLE relay detection on smart locks",
+        "case": "A deep sequence model is compared only to another deep model. A round-trip-time threshold, the obvious baseline, is never evaluated."
+      },
+      "rka_audit_dimensions": [
+        "baseline_fairness"
+      ],
+      "remedies": [
+        "Include a simple baseline and the current best prior work.",
+        "Tune baselines with equal care and report their configuration.",
+        "List baselines in create_experiment.baselines."
+      ]
+    },
+    {
+      "id": "P7",
+      "stage": "performance_evaluation",
+      "name": "Inappropriate performance measures",
+      "description": "The reported measures do not match the application's constraints, for example accuracy or ROC AUC on highly imbalanced data, or no measure at the operating point an operator would use.",
+      "check_questions": [
+        "Is the data imbalanced, and if so are precision, recall, and precision-recall curves reported?",
+        "Is performance reported at a false-positive rate an operator could tolerate?",
+        "Does the metric reflect the task (detection, ranking, attribution) and its cost?",
+        "Are precision and MCC interpreted at the measured prevalence? Artificial class balance can alter both."
+      ],
+      "security_example": {
+        "domain": "Smart-home LLM-agent prompt-injection filter",
+        "case": "The filter reports 99% accuracy on a set where 1% of prompts are injections; a filter that allowed everything would score the same."
+      },
+      "rka_audit_dimensions": [
+        "metric_correctness"
+      ],
+      "remedies": [
+        "Report precision, recall, and PR-AUC for imbalanced tasks, plus results at fixed low false-positive rates.",
+        "Name the denominator of every rate.",
+        "Declare metrics in create_experiment.metrics before runs."
+      ]
+    },
+    {
+      "id": "P8",
+      "stage": "performance_evaluation",
+      "name": "Base rate fallacy",
+      "description": "The large imbalance between benign and malicious events in deployment is ignored when interpreting results, so a small false-positive rate is presented as acceptable when it would flood operators.",
+      "check_questions": [
+        "What is the expected base rate of attacks in deployment?",
+        "How many false alarms per hour, day, or device does the reported false-positive rate imply?",
+        "What is precision at the deployment base rate?",
+        "How do precision and alert volume change at the deployment prevalence?"
+      ],
+      "security_example": {
+        "domain": "NIDS for an industrial network",
+        "case": "A 0.1% false-positive rate on flows looks low, but the plant produces millions of flows a day, so analysts would face thousands of alerts daily."
+      },
+      "rka_audit_dimensions": [
+        "metric_correctness",
+        "scope_alignment"
+      ],
+      "remedies": [
+        "Report precision or alerts per unit time at a realistic base rate.",
+        "State the assumed base rate and its source as a claim_scope parameter condition."
+      ]
+    },
+    {
+      "id": "P9",
+      "stage": "deployment_and_operation",
+      "name": "Lab-only evaluation",
+      "description": "The system is evaluated only in a lab or simulated setting, and practical limitations (drift, real devices, environmental noise, scale) are not discussed.",
+      "check_questions": [
+        "Was the system tested on real devices, in a real environment, or on data from a later period?",
+        "How does performance change over time (concept drift)?",
+        "What deployment constraints (latency, memory, energy, update cost) were measured?",
+        "Are lab-only limits stated where the claims are made?"
+      ],
+      "security_example": {
+        "domain": "LiDAR spoofing defense",
+        "case": "Evaluated only in a simulator with synthetic spoofed points; real sensors add multipath returns and rain noise that the defense has never seen."
+      },
+      "rka_audit_dimensions": [
+        "scope_alignment",
+        "reproducibility"
+      ],
+      "remedies": [
+        "Add a real-device, field, or temporally later evaluation, or state the limitation where the claim appears.",
+        "Measure drift over time.",
+        "Keep the setting as a claim_scope environment condition."
+      ]
+    },
+    {
+      "id": "P10",
+      "stage": "deployment_and_operation",
+      "name": "Inappropriate threat model",
+      "description": "The security of the learning system itself is not considered: poisoning, evasion, adversarial feature-extraction or preprocessing vulnerabilities, or adaptive attacks against the detector are left out.",
+      "check_questions": [
+        "Can the adversary influence training data (poisoning, backdoors)?",
+        "Can the adversary adapt inputs to evade the model, knowing the system?",
+        "Is there an adaptive-attacker evaluation, and does the evaluated attacker match the stated threat model?",
+        "Are explanation or feedback interfaces exposed to the adversary?"
+      ],
+      "security_example": {
+        "domain": "PLC firmware integrity monitor using a learned model",
+        "case": "The monitor’s evidence comes from benign operation and one fixed input distribution. No recorded result addresses adaptation, so the manuscript can claim performance only in the evaluated regime."
+      },
+      "rka_audit_dimensions": [
+        "scope_alignment",
+        "other"
+      ],
+      "remedies": [
+        "State the adversary's knowledge and control over the ML pipeline in the threat model (TM-1 to TM-8).",
+        "Compare reported evidence with the stated threat model. Record uncovered assumptions and their impact on the conclusion.",
+        "Record ML-specific assumptions as claim_scope threat_model conditions."
+      ]
+    }
+  ]
+}

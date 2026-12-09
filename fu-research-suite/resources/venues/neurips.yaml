@@ -1,0 +1,131 @@
+{
+  "cfp_override_rule": "Always verify current cycle CFP/Solicitation first; live call rules override static defaults",
+  "venue": "Conference on Neural Information Processing Systems (NeurIPS)",
+  "verify_status": "verify against the current CFP",
+  "format": {
+    "template": "NeurIPS LaTeX style (single column)",
+    "main_body_pages": "9 content pages at submission and 10 at camera-ready. References, technical appendices and the checklist are excluded.",
+    "appendices": "allowed after references or as supplementary material (verify)",
+    "anonymity": "double-blind on OpenReview",
+    "cycles": "Annual main track; companion Evaluations & Datasets track."
+  },
+  "required_sections": [
+    {
+      "id": "paper_checklist",
+      "title": "NeurIPS Paper Checklist",
+      "kind": "section",
+      "match": [
+        "checklist"
+      ],
+      "note": "Include the official Paper Checklist with the submission.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "kind": "section",
+      "match": [
+        "limitations",
+        "limitation"
+      ],
+      "note": "May appear within another section. Check the content where applicable.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "conditional",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "broader_impacts",
+      "title": "Broader Impacts",
+      "kind": "section",
+      "match": [
+        "broader impact",
+        "societal impact",
+        "ethics",
+        "ethical"
+      ],
+      "note": "May appear within another section. Check the content where applicable.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "conditional",
+      "check_target": "manuscript"
+    }
+  ],
+  "other_requirements": [
+    "Answers in the checklist must point to sections that actually exist.",
+    "Check the current LLM-use policy (verify)."
+  ],
+  "review_dimensions": [
+    "Quality and soundness",
+    "Clarity",
+    "Significance",
+    "Originality",
+    "Limitations and societal impact addressed",
+    "Reproducibility per checklist"
+  ],
+  "adversarial_reviewer_personas": [
+    {
+      "id": "empirical_ml_reviewer",
+      "stance": "METHODS",
+      "focus": "Baselines, ablations, seeds, variance, compute parity."
+    },
+    {
+      "id": "adaptive_attack_reviewer",
+      "stance": "SKEPTIC",
+      "focus": "Adaptive attacks, gradient masking, transfer versus white-box gaps."
+    },
+    {
+      "id": "checklist_auditor",
+      "stance": "COMPLIANCE",
+      "focus": "Each checklist answer is true and points to real content."
+    },
+    {
+      "id": "security_outsider",
+      "stance": "ACCESSIBILITY",
+      "focus": "Motivation and threat model understandable to an ML audience."
+    },
+    {
+      "id": "reviewer_2_kill_memo",
+      "stance": "REJECT",
+      "focus": "Single strongest rejection argument."
+    }
+  ],
+  "common_rejection_signals": [
+    "Checklist missing or inconsistent with the paper.",
+    "Robustness claims without adaptive evaluation.",
+    "Weak or outdated baselines.",
+    "Limitations and societal impact not discussed for dual-use work.",
+    "Results without variance or with selective seeds."
+  ],
+  "verified_cycle": 2026,
+  "verified_on": "2026-12-09",
+  "source_url": "https://neurips.cc/Conferences/2026/MainTrackHandbook",
+  "ai_use_disclosure": {
+    "required": true,
+    "where": "Experimental setup or equivalent section, with the official checklist.",
+    "note": "Disclose important, original or non-standard methodological LLM use. Routine writing alone is exempt.",
+    "applies_when": "An agent or LLM is an important, original or nonstandard component of the method."
+  },
+  "review_dimensions_note": "Suite reviewer prompts; consult the official call for its actual criteria."
+}

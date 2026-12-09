@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fu-research-suite/resources/review_receipt_v1.json",
+  "title": "Local review receipt v1",
+  "description": "One review attempt on one scoped target at one frozen input revision. The companion CLI checks cross-field evidence, actual identity and applicability. This record belongs in local Authoring IR.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "nullable_text": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/text"}]},
+    "family": {"enum": ["gpt", "claude", "gemini", "other", "unknown"]},
+    "links": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "locator", "result"],
+      "properties": {
+        "kind": {"enum": ["source_read", "document_read", "recomputed", "render_read"]},
+        "locator": {"$ref": "#/$defs/text", "description": "Pinpoint a source passage, rendered panel or calculation input/output in the frozen materials."},
+        "result": {"$ref": "#/$defs/text", "description": "What was actually read, seen or independently calculated."}
+      }
+    }
+  },
+  "required": ["schema_version", "target", "input_revision", "role", "requested_tool", "requested_model", "actual_tool", "actual_model", "maker_family", "reviewer_family", "first_pass", "run_status", "evidence_checked", "verdict"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "target": {"$ref": "#/$defs/text"},
+    "input_revision": {"$ref": "#/$defs/text", "description": "Version or digest for the complete review input, including relevant data, rendering and references."},
+    "role": {"enum": ["citation_checker", "scientific_reviewer", "panel_reader", "consistency_checker", "numeric_checker", "visual_checker", "other"]},
+    "requested_tool": {"$ref": "#/$defs/text"},
+    "requested_model": {"$ref": "#/$defs/nullable_text", "description": "Exact requested model ID or null for an unpinned provider default."},
+    "actual_tool": {"$ref": "#/$defs/nullable_text", "description": "Observed reviewer tool or null when no review began."},
+    "actual_model": {"$ref": "#/$defs/nullable_text", "description": "Observed model ID, unknown when undisclosed, null when no reviewer ran."},
+    "maker_tool": {"$ref": "#/$defs/text"},
+    "maker_model": {"$ref": "#/$defs/text"},
+    "maker_family": {"$ref": "#/$defs/family"},
+    "reviewer_family": {"$ref": "#/$defs/family"},
+    "first_pass": {"enum": ["isolated", "shared", "unknown"]},
+    "run_status": {"enum": ["completed", "partial", "unavailable", "failed", "skipped"]},
+    "evidence_checked": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "verdict": {"enum": ["supported", "bounded", "contradicted", "insufficient_evidence", "not_assessed"]},
+    "scope_limit": {"$ref": "#/$defs/text"},
+    "reason": {"$ref": "#/$defs/text"},
+    "next_action": {"$ref": "#/$defs/text"},
+    "finding_ids": {"$ref": "#/$defs/links"},
+    "rka_refs": {"$ref": "#/$defs/links"},
+    "disposition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["action", "reason", "affected_revision", "pi_decision"],
+      "properties": {
+        "action": {"enum": ["retain", "patch", "narrow", "seek_evidence", "refer_to_pi"]},
+        "reason": {"$ref": "#/$defs/text"},
+        "affected_revision": {"$ref": "#/$defs/text"},
+        "pi_decision": {"enum": ["not_needed", "pending", "approved", "declined"]}
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"verdict": {"const": "bounded"}}}, "then": {"required": ["scope_limit"]}},
+    {"if": {"properties": {"verdict": {"enum": ["supported", "bounded", "contradicted"]}}}, "then": {"properties": {"run_status": {"const": "completed"}, "evidence_checked": {"minItems": 1}}}},
+    {"if": {"properties": {"verdict": {"enum": ["insufficient_evidence", "not_assessed"]}}}, "then": {"required": ["reason", "next_action"]}},
+    {"if": {"properties": {"run_status": {"enum": ["skipped", "unavailable"]}}}, "then": {"properties": {"actual_model": {"type": "null"}, "actual_tool": {"type": "null"}, "reviewer_family": {"const": "unknown"}, "first_pass": {"const": "unknown"}, "verdict": {"const": "not_assessed"}, "evidence_checked": {"maxItems": 0}}}}
+  ]
+}

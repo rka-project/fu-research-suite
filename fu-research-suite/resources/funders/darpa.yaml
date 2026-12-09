@@ -1,0 +1,260 @@
+{
+  "cfp_override_rule": "Always verify current cycle CFP/Solicitation first; live call rules override static defaults",
+  "funder": "Defense Advanced Research Projects Agency (DARPA)",
+  "verify_status": "Every BAA, program announcement, or YFA call sets its own volumes, page limits, evaluation criteria and their order, and award instruments. Office names have changed (verify the office for the program). Read the BAA and its templates (verify).",
+  "required_documents": [
+    {
+      "id": "abstract",
+      "title": "Proposal abstract",
+      "note": "Check whether the BAA requires an abstract or executive summary, and whether a subsequent full proposal is by invitation."
+    },
+    {
+      "id": "volume_technical_management",
+      "title": "Technical and management material",
+      "note": "Use the BAA’s volume numbers and templates. Common elements include objectives, milestones, technical and management plans."
+    },
+    {
+      "id": "volume_cost",
+      "title": "Cost material",
+      "note": "Follow the BAA’s volume designations, budget templates and instrument-specific instructions."
+    },
+    {
+      "id": "statement_of_work",
+      "title": "Statement of Work",
+      "note": "Tasks with deliverables and milestones; every task supported in the cost volume."
+    },
+    {
+      "id": "ip_assertions",
+      "title": "Intellectual property and data rights assertions",
+      "note": "As required by the BAA (verify)."
+    },
+    {
+      "id": "transition_plan",
+      "title": "Transition plan",
+      "note": "Who will use the result and how; claim partners only with evidence."
+    }
+  ],
+  "heilmeier_catechism": [
+    "What are you trying to do? Articulate your objectives using absolutely no jargon.",
+    "How is it done today, and what are the limits of current practice?",
+    "What is new in your approach and why do you think it will be successful?",
+    "Who cares? If you are successful, what difference will it make?",
+    "What are the risks?",
+    "How much will it cost?",
+    "How long will it take?",
+    "What are the mid-term and final 'exams' to check for success?"
+  ],
+  "heilmeier_gate_rules": [
+    "Answer all eight in order as a suite completeness convention. Follow the specific BAA for the submitted format.",
+    "Question 1 is answerable by a non-specialist.",
+    "Each exam in question 8 has a state-of-the-art baseline, a measurement method, a test condition, and a go/no-go threshold.",
+    "Question 4 names concrete users or transition targets; any claimed partner has evidence (letter or prior engagement).",
+    "Controlled or proprietary content is never sent to external LLM or image-generation services."
+  ],
+  "review_dimensions": [
+    "Use the evaluation criteria listed in the BAA, in the BAA's stated order of importance; do not invent weights. Commonly listed factors include overall scientific and technical merit, potential contribution and relevance to the DARPA mission, and cost realism (verify)."
+  ],
+  "adversarial_reviewer_personas": [
+    {
+      "id": "darpa_pm",
+      "stance": "HEILMEIER",
+      "focus": "Scores each Heilmeier question; checks metrics for baselines, test conditions, go/no-go thresholds; checks transition evidence."
+    },
+    {
+      "id": "technical_evaluator",
+      "stance": "CREDIBILITY",
+      "focus": "Feasibility of the technical plan; whether the approach is revolutionary rather than incremental."
+    },
+    {
+      "id": "cost_evaluator",
+      "stance": "COMPLIANCE",
+      "focus": "Cost realism; every SOW task funded and every cost line tied to a task (GA-09)."
+    },
+    {
+      "id": "skeptic",
+      "stance": "SKEPTIC",
+      "focus": "Single strongest reason the program should not fund this."
+    }
+  ],
+  "common_rejection_signals": [
+    "Heilmeier answers missing or vague; jargon in question 1 (GA-12).",
+    "Metrics without baselines or thresholds (GA-12).",
+    "Incremental improvement over the state of the art.",
+    "Transition claims without evidence.",
+    "Proposal does not address the BAA's specific technical areas or program metrics.",
+    "Cost not tied to the statement of work (GA-09)."
+  ],
+  "verified_on": "2026-12-09",
+  "required_sections": [
+    {
+      "id": "heilmeier_1",
+      "title": "What are you trying to do? Articulate your objectives using absolutely no jargon.",
+      "kind": "section",
+      "match": [
+        "what are you trying to do",
+        "heilmeier 1",
+        "q1"
+      ],
+      "note": "Suite completeness convention. Check coverage manually if the BAA uses different headings.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "heilmeier_2",
+      "title": "How is it done today, and what are the limits of current practice?",
+      "kind": "section",
+      "match": [
+        "how is it done today, and what are the limits of current practice",
+        "heilmeier 2",
+        "q2"
+      ],
+      "note": "Suite completeness convention. Check coverage manually if the BAA uses different headings.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "heilmeier_3",
+      "title": "What is new in your approach and why do you think it will be successful?",
+      "kind": "section",
+      "match": [
+        "what is new in your approach and why do you think it will be successful",
+        "heilmeier 3",
+        "q3"
+      ],
+      "note": "Suite completeness convention. Check coverage manually if the BAA uses different headings.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "heilmeier_4",
+      "title": "Who cares? If you are successful, what difference will it make?",
+      "kind": "section",
+      "match": [
+        "who cares",
+        "heilmeier 4",
+        "q4"
+      ],
+      "note": "Suite completeness convention. Check coverage manually if the BAA uses different headings.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "heilmeier_5",
+      "title": "What are the risks?",
+      "kind": "section",
+      "match": [
+        "what are the risks",
+        "heilmeier 5",
+        "q5"
+      ],
+      "note": "Suite completeness convention. Check coverage manually if the BAA uses different headings.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "heilmeier_6",
+      "title": "How much will it cost?",
+      "kind": "section",
+      "match": [
+        "how much will it cost",
+        "heilmeier 6",
+        "q6"
+      ],
+      "note": "Suite completeness convention. Check coverage manually if the BAA uses different headings.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "heilmeier_7",
+      "title": "How long will it take?",
+      "kind": "section",
+      "match": [
+        "how long will it take",
+        "heilmeier 7",
+        "q7"
+      ],
+      "note": "Suite completeness convention. Check coverage manually if the BAA uses different headings.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "heilmeier_8",
+      "title": "What are the mid-term and final 'exams' to check for success?",
+      "kind": "section",
+      "match": [
+        "what are the mid-term and final 'exams' to check for success",
+        "heilmeier 8",
+        "q8"
+      ],
+      "note": "Suite completeness convention. Check coverage manually if the BAA uses different headings.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "encouraged",
+      "check_target": "manuscript"
+    }
+  ],
+  "source_url": "https://www.darpa.mil/about/heilmeier-catechism",
+  "verified_against": "DARPA’s Heilmeier Catechism. Document names, order, eligibility and submission stages depend on the individual BAA."
+}

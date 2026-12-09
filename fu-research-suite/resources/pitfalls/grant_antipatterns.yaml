@@ -1,0 +1,270 @@
+{
+  "purpose": "Structural failure patterns in NSF CISE/SaTC/CAREER and DARPA proposals. Shared by the red-team panel (G5) and the compliance lint (G6). Findings use category GA-nn in finding_schema.json. Each pattern is fixed in the proposal's structure (thrusts, matrices, timeline, budget, evidence), not by rewording.",
+  "numbering_note": "GA-01 through GA-14 are suite labels.",
+  "severity_scale": [
+    "CRITICAL",
+    "MAJOR",
+    "MINOR"
+  ],
+  "antipatterns": [
+    {
+      "id": "GA-01",
+      "name": "Incremental paper trail",
+      "default_severity": "CRITICAL",
+      "description": "The thrusts are the PI's next three papers: each is a small extension of a published paper, and no long-term goal ties them together.",
+      "detection_signals": [
+        "Each thrust maps to one prior PI paper plus a modest change.",
+        "Deleting the sentences that connect thrusts leaves each thrust fully self-contained.",
+        "The overview states topics, not a research question that only the whole project can answer.",
+        "Reviewer-style test: a panelist could say 'this will be funded by the next three conference papers anyway'."
+      ],
+      "structural_remedy": "State one overarching question or capability that no single paper delivers. Show what each thrust contributes to it and what thrust N learns from thrust N-1 without depending on its success (see GA-04). Record the overarching goal with record_decision and link thrusts to it.",
+      "applies_to": [
+        "nsf_satc",
+        "nsf_career",
+        "nsf_pappg",
+        "darpa"
+      ]
+    },
+    {
+      "id": "GA-02",
+      "name": "Stapled-on education plan",
+      "default_severity": "CRITICAL",
+      "description": "The CAREER education plan is generic and would not change if the research plan were deleted.",
+      "detection_signals": [
+        "Stapled-on test: delete the research plan; the education plan needs no edits.",
+        "Integration matrix (research thrusts by education activities) has empty cells or cells that do not name a research artifact.",
+        "Education activities have no years, owners, or assessment.",
+        "Outreach listed as 'K-12 visits' or 'workshops' with no tie to the research."
+      ],
+      "structural_remedy": "Build the integration matrix first: each non-empty cell names the research artifact an education activity uses (for example, a sensor-spoofing dataset becomes a lab assignment; an IoT attack testbed becomes an undergraduate lab module). Interleave research and education milestones each year and attach assessment instruments.",
+      "applies_to": [
+        "nsf_career"
+      ]
+    },
+    {
+      "id": "GA-03",
+      "name": "Method-as-aim",
+      "default_severity": "MAJOR",
+      "description": "Thrust titles name a technique ('Apply LLMs to firmware analysis') instead of a question or outcome.",
+      "detection_signals": [
+        "Thrust title starts with 'Apply', 'Use', 'Leverage', or names a model family.",
+        "No falsifiable question or measurable outcome per thrust.",
+        "Success criterion is 'we will build X' with no property of X stated."
+      ],
+      "structural_remedy": "Retitle each thrust as a question or capability ('Can firmware patches be verified on-device within a PLC scan cycle?'). Put the method in the approach paragraph, with an alternative if it fails.",
+      "applies_to": [
+        "nsf_satc",
+        "nsf_career",
+        "nsf_pappg",
+        "darpa"
+      ]
+    },
+    {
+      "id": "GA-04",
+      "name": "Domino thrusts",
+      "default_severity": "MAJOR",
+      "description": "Thrusts 2 and 3 need Thrust 1 to succeed, and no fallback is stated, so one failure collapses the project.",
+      "detection_signals": [
+        "Thrust 2 inputs are Thrust 1 outputs with no alternative source.",
+        "Risk section absent or says 'we do not anticipate difficulties'.",
+        "Timeline puts all later thrusts after Thrust 1 completes."
+      ],
+      "structural_remedy": "Decouple: give each thrust an independent entry point (existing dataset, published model, simulated input) and state a fallback per risk. Thrusts may enrich each other but must not require each other.",
+      "applies_to": [
+        "nsf_satc",
+        "nsf_career",
+        "nsf_pappg",
+        "darpa"
+      ]
+    },
+    {
+      "id": "GA-05",
+      "name": "Vision without feasibility support",
+      "default_severity": "MAJOR",
+      "description": "Ambitious claims about what the project will achieve have no support: no preliminary evidence, prior publication, collaborator letter, or resource.",
+      "detection_signals": [
+        "Strong verbs ('will transform', 'will secure all') with no citation, RKA evidence id, or letter nearby.",
+        "Required facilities or devices (testbeds, vehicles, PLCs) not described in Facilities.",
+        "Team expertise for a key thrust is not shown."
+      ],
+      "structural_remedy": "Attach each ambitious claim to feasibility support: a reviewed RKA claim (claim_ladder level stated), a prior paper, a facilities entry, or a letter. Scale the claim down where support is missing.",
+      "applies_to": [
+        "nsf_satc",
+        "nsf_career",
+        "nsf_pappg",
+        "darpa"
+      ],
+      "rka_hooks": [
+        "claim_verification_pack for each feasibility claim"
+      ]
+    },
+    {
+      "id": "GA-06",
+      "name": "Boilerplate Broader Impacts",
+      "default_severity": "MAJOR",
+      "description": "Broader Impacts consist of generic phrases ('train the next generation', 'disseminate results') with no activities, owners, metrics, or assessment.",
+      "detection_signals": [
+        "Stock phrases with no specific activity.",
+        "Logic model missing or missing a column (activity, owner, year, output, outcome metric, instrument, baseline, target).",
+        "Benefits to society asserted without a pathway (open-source release, disclosure to vendors, curriculum adoption, standards input)."
+      ],
+      "structural_remedy": "Write a BI logic model with one row per activity and every column filled. Prefer impacts that come from the research itself (open testbeds, responsible disclosure with vendor fixes, curriculum modules) and state how each is assessed.",
+      "applies_to": [
+        "nsf_satc",
+        "nsf_career",
+        "nsf_pappg"
+      ]
+    },
+    {
+      "id": "GA-07",
+      "name": "Review criterion with no landing place",
+      "default_severity": "CRITICAL",
+      "description": "A review criterion or solicitation requirement has no identifiable location in the text where a reviewer can find the answer.",
+      "detection_signals": [
+        "Compliance matrix (requirement, source section, draft location, gap) has an empty draft location.",
+        "A merit review element (for example, how success will be assessed) is not answerable from the text.",
+        "Solicitation-specific items (SaTC perspective, transition plan, collaboration plan) missing."
+      ],
+      "structural_remedy": "Build the compliance matrix from the live solicitation at G0. Give every row a heading or a first sentence a reviewer can find. Re-run the matrix at G6.",
+      "applies_to": [
+        "nsf_pappg",
+        "nsf_satc",
+        "nsf_career",
+        "darpa"
+      ]
+    },
+    {
+      "id": "GA-08",
+      "name": "Preliminary result without provenance",
+      "default_severity": "CRITICAL",
+      "description": "A sentence states a preliminary result that does not resolve to a reviewed RKA claim, or states it more strongly than its evidence level allows.",
+      "detection_signals": [
+        "'Our preliminary results show' with no RKA id behind it.",
+        "Preliminary numbers with no setting, baseline, or denominator.",
+        "Verb above the claim's claim_ladder level (for example 'demonstrate' for a single-device result)."
+      ],
+      "structural_remedy": "Resolve every preliminary-result sentence to a claim with evidence_status supported or partially_supported and a reviewed claim_scope; match the verb to claim_ladder.yaml; keep the setting. Otherwise rewrite as a hypothesis the project will test.",
+      "applies_to": [
+        "nsf_satc",
+        "nsf_career",
+        "nsf_pappg",
+        "darpa"
+      ],
+      "rka_hooks": [
+        "claim_verification_pack",
+        "claim_scope"
+      ]
+    },
+    {
+      "id": "GA-09",
+      "name": "Budget that does not match the work",
+      "default_severity": "MAJOR",
+      "description": "The budget and the project plan disagree: tasks with no people, equipment, or time behind them, or budget items that serve no task. Includes timelines that cannot be met with the staffing shown.",
+      "detection_signals": [
+        "Budget justification line with no task in the project description.",
+        "Task or thrust with no student, postdoc, or equipment support.",
+        "Timeline packs three thrusts into year 1 with one student.",
+        "Equipment (vehicles, PLC racks, SDRs) used in the plan but not budgeted or listed in Facilities."
+      ],
+      "structural_remedy": "Run a coherence pass: tasks, milestones, timeline, personnel months, and budget lines in one table; every row complete. Fix scope or budget, not wording.",
+      "applies_to": [
+        "nsf_pappg",
+        "nsf_satc",
+        "nsf_career",
+        "darpa"
+      ]
+    },
+    {
+      "id": "GA-10",
+      "name": "NIH-style framing",
+      "default_severity": "MINOR",
+      "description": "An NSF proposal borrows NIH conventions: a 'Specific Aims' page, 'central hypothesis', 'significance and innovation' headings in NIH form, or biomedical-style rationale.",
+      "detection_signals": [
+        "Headings 'Specific Aims', 'Significance', 'Innovation', 'Approach' in NIH order.",
+        "'Our central hypothesis is ...' as the organizing frame.",
+        "Missing the NSF-required Intellectual Merit and Broader Impacts framing."
+      ],
+      "structural_remedy": "Organize by thrusts and tasks under NSF headings; state research questions; put Intellectual Merit and Broader Impacts where the PAPPG and solicitation require.",
+      "applies_to": [
+        "nsf_pappg",
+        "nsf_satc",
+        "nsf_career",
+        "nsf_pappg"
+      ]
+    },
+    {
+      "id": "GA-11",
+      "name": "Missing security research ethics",
+      "default_severity": "MAJOR",
+      "description": "The project involves real devices, user data, human subjects, or vulnerability discovery but has no IRB plan, responsible disclosure plan, or data handling plan.",
+      "detection_signals": [
+        "Attacks on commercial devices with no disclosure process or vendor contact plan.",
+        "User studies or traffic collection without IRB mention.",
+        "Data Management and Sharing Plan silent on sensitive data (captures, firmware, PII)."
+      ],
+      "structural_remedy": "Add an ethics plan: IRB status, disclosure timeline and process, data minimization and storage, and how released artifacts avoid enabling harm. Align with the Data Management and Sharing Plan.",
+      "applies_to": [
+        "nsf_satc",
+        "nsf_career",
+        "nsf_pappg",
+        "darpa"
+      ]
+    },
+    {
+      "id": "GA-12",
+      "name": "Heilmeier gaps and metrics without baselines (DARPA)",
+      "default_severity": "CRITICAL",
+      "description": "A DARPA proposal leaves Heilmeier questions unanswered, or gives metrics without baselines, test conditions, or go/no-go thresholds; transition claims lack evidence; the work reads as incremental improvement.",
+      "detection_signals": [
+        "Any of the eight Heilmeier questions not answered explicitly.",
+        "Question 1 answer uses jargon a non-specialist could not follow.",
+        "Midterm and final exams lack baseline, measurement method, or pass threshold.",
+        "'Transition partner' named without a letter or prior engagement.",
+        "Improvement stated as a small percentage over state of the art."
+      ],
+      "structural_remedy": "Use the eight questions to check internal completeness. Follow the BAA for the submitted format. For each metric give the state-of-the-art baseline, the test condition, and the go/no-go threshold. Back transition claims with evidence. Restate the goal as a capability change, not an increment.",
+      "applies_to": [
+        "darpa"
+      ]
+    },
+    {
+      "id": "GA-13",
+      "name": "Missing threat model in a security proposal",
+      "default_severity": "MAJOR",
+      "description": "A SaTC or security-focused proposal never states the adversary: goals, capabilities, knowledge, trust assumptions, and what is out of scope.",
+      "detection_signals": [
+        "No threat model subsection or paragraph.",
+        "Defense claims ('secure', 'robust') with no named adversary.",
+        "Evaluation plan has no adaptive attacker."
+      ],
+      "structural_remedy": "Add a concise threat model per thrust (attacker goal, capability, knowledge, TCB, exclusions with reasons) and evaluate against an adaptive attacker that matches it.",
+      "applies_to": [
+        "nsf_satc",
+        "nsf_career",
+        "darpa"
+      ]
+    },
+    {
+      "id": "GA-14",
+      "name": "Unfalsifiable evaluation plan",
+      "default_severity": "MAJOR",
+      "description": "The evaluation plan cannot fail: no success or failure criteria, no baselines, no metric with a threshold, or 'we will evaluate thoroughly'.",
+      "detection_signals": [
+        "'We will evaluate the effectiveness of our approach' with no metric, dataset, or baseline.",
+        "No stated outcome that would count as the approach not working.",
+        "Metrics without denominators or operating points."
+      ],
+      "structural_remedy": "For each thrust state the question, metric with denominator, baseline, dataset or testbed, and the result that would count as failure. Mirror these into create_experiment success_criteria and failure_criteria.",
+      "applies_to": [
+        "nsf_satc",
+        "nsf_career",
+        "nsf_pappg",
+        "darpa"
+      ],
+      "rka_hooks": [
+        "create_experiment"
+      ]
+    }
+  ]
+}

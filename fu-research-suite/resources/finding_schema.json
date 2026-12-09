@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fu-research-suite.local/resources/finding_schema.json",
+  "title": "Grounded review findings",
+  "description": "An array of typed, span-anchored review findings. Each finding quotes the manuscript exactly, names the contract or evidence it rests on, states the reader consequence, and routes the repair to the smallest responsible layer. validate_findings.py also accepts an object of the form {\"findings\": [...]}.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "severity",
+      "responsible_layer",
+      "category",
+      "exact_quote",
+      "location",
+      "basis_id",
+      "reader_consequence",
+      "uncertainty",
+      "protected_meaning",
+      "repair_options",
+      "rka_refs"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Stable finding identifier, unique within the file (e.g., F-007)."
+      },
+      "severity": {
+        "type": "string",
+        "enum": [
+          "CRITICAL",
+          "MAJOR",
+          "MINOR"
+        ],
+        "description": "CRITICAL: changes or misstates a scientific claim. MAJOR: a reader will misread or fail to follow. MINOR: local friction."
+      },
+      "responsible_layer": {
+        "type": "string",
+        "enum": [
+          "science",
+          "discourse",
+          "terminology",
+          "expression"
+        ],
+        "description": "Smallest layer that can fix the issue. Science and discourse issues reopen upstream artifacts instead of being patched in prose."
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "EXPR-E1",
+          "EXPR-E2",
+          "EXPR-E3",
+          "EXPR-E4",
+          "EXPR-E5",
+          "EXPR-E6",
+          "EXPR-E7",
+          "EXPR-H1",
+          "EXPR-H2",
+          "KOUWE-A1",
+          "KOUWE-A2",
+          "KOUWE-A3",
+          "KOUWE-B1",
+          "KOUWE-B2",
+          "KOUWE-B3",
+          "KOUWE-B4",
+          "KOUWE-B5",
+          "KOUWE-C1",
+          "KOUWE-C2",
+          "KOUWE-C3",
+          "KOUWE-D1",
+          "KOUWE-D2",
+          "KOUWE-D3",
+          "KOUWE-E1",
+          "KOUWE-E2",
+          "KOUWE-E3",
+          "KOUWE-E4",
+          "KOUWE-F1",
+          "KOUWE-F2",
+          "KOUWE-F3",
+          "KOUWE-F4",
+          "ARP-P1",
+          "ARP-P2",
+          "ARP-P3",
+          "ARP-P4",
+          "ARP-P5",
+          "ARP-P6",
+          "ARP-P7",
+          "ARP-P8",
+          "ARP-P9",
+          "ARP-P10",
+          "HEISER-HC01",
+          "HEISER-HC02",
+          "HEISER-HC03",
+          "HEISER-HC04",
+          "HEISER-HC05",
+          "HEISER-HC06",
+          "HEISER-HC07",
+          "HEISER-HC08",
+          "HEISER-HC09",
+          "HEISER-HC10",
+          "HEISER-HC11",
+          "HEISER-HC12",
+          "HEISER-HC13",
+          "HEISER-HC14",
+          "TM-1",
+          "TM-2",
+          "TM-3",
+          "TM-4",
+          "TM-5",
+          "TM-6",
+          "TM-7",
+          "TM-8",
+          "AA-1",
+          "AA-2",
+          "AA-3",
+          "AA-4",
+          "AA-5",
+          "AA-6",
+          "CL-1",
+          "CL-2",
+          "CL-3",
+          "CL-4",
+          "GA-01",
+          "GA-02",
+          "GA-03",
+          "GA-04",
+          "GA-05",
+          "GA-06",
+          "GA-07",
+          "GA-08",
+          "GA-09",
+          "GA-10",
+          "GA-11",
+          "GA-12",
+          "GA-13",
+          "GA-14",
+          "VENUE",
+          "OTHER"
+        ]
+      },
+      "exact_quote": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Verbatim span from the manuscript. Must appear in the text after whitespace normalization.",
+        "pattern": "\\S"
+      },
+      "location": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Human-readable position, e.g. 'sec:eval, para 3, sent 2' or 'main.tex:212'."
+      },
+      "basis_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Contract, Sentence Intent, Term Lock, evidence, or rubric item the finding rests on (e.g., an RKA obs_/clm_ id, a TM-n item, or a resource check id)."
+      },
+      "reader_consequence": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What this reader concludes or loses because of the span."
+      },
+      "uncertainty": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "description": "Reviewer uncertainty that the finding is real."
+      },
+      "protected_meaning": {
+        "type": "string",
+        "description": "Meaning any repair must preserve (scope conditions, hedges, canonical terms, comparators). Empty string if none."
+      },
+      "repair_options": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "One or more candidate repairs. 'No change' is a valid option."
+      },
+      "rka_refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "RKA entity ids that ground the finding (clm_, obs_, dec_, jrn_, run_, eau_, ...). May be empty when no RKA record applies."
+      },
+      "disposition": {
+        "type": "string",
+        "enum": [
+          "fix",
+          "no_change",
+          "defer",
+          "reopen_upstream"
+        ],
+        "description": "Adjudicated outcome, filled in after triage."
+      },
+      "persona": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Simulated reviewer or panelist persona that raised the finding, if any."
+      },
+      "document_revision": {
+        "type": "string",
+        "minLength": 1
+      },
+      "researcher_question": {
+        "type": "string"
+      },
+      "anchor_status": {
+        "enum": [
+          "exact",
+          "normalized",
+          "structural",
+          "quarantined"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,472 @@
+{
+  "source": {
+    "citation": "E. van der Kouwe, G. Heiser, D. Andriesse, H. Bos, C. Giuffrida. SoK: Benchmarking Flaws in Systems Security. IEEE European Symposium on Security and Privacy (EuroS&P), 2019.",
+    "note": "The category and flaw identifiers refer to the 2019 conference paper. Checks, remedies and security examples are the suite’s paraphrases and adaptations.",
+    "url": "https://doi.org/10.1109/EuroSP.2019.00031"
+  },
+  "applies_to": "System and defense papers that report runtime, memory, throughput, or other performance overhead, and attack papers that report attack cost or speed.",
+  "usage": [
+    "Run every flaw against the evaluation section and the experiment plan. Record 'handled in Section X' or 'not applicable because ...'.",
+    "At design time, encode remedies in create_experiment (baselines, metrics) and capture platform and software versions in create_experiment_run config.",
+    "After runs, cite the flaw id in record_execution_audit check notes.",
+    "Use KOUWE- plus the flaw ID, or HEISER-HC01 through HEISER-HC14. Independently, give absolute baseline values beside percentages."
+  ],
+  "categories": [
+    {
+      "id": "A",
+      "title": "Selective benchmarking",
+      "flaws": [
+        {
+          "id": "A1",
+          "title": "Not evaluating potential performance degradation",
+          "description": "Only the dimensions where the system does well are measured; areas where it could plausibly slow things down are left out.",
+          "detection_signals": [
+            "Overhead reported for one workload type only (for example CPU-bound) when the mechanism also affects I/O, startup, or memory-heavy workloads.",
+            "No discussion of worst-case workloads for the mechanism."
+          ],
+          "remedy": "Identify every resource or path the mechanism touches and measure each, including the expected worst case.",
+          "rka_audit_dimensions": [
+            "scope_alignment"
+          ]
+        },
+        {
+          "id": "A2",
+          "title": "Benchmark subsetting without proper justification",
+          "description": "Only part of a standard suite is run, without explaining why the rest was excluded.",
+          "detection_signals": [
+            "SPEC CPU, Phoronix, or similar suite with fewer benchmarks than the suite contains and no stated reason.",
+            "Excluded benchmarks are exactly those that are hard for the technique."
+          ],
+          "remedy": "Run the full suite, or list each excluded benchmark with a technical reason (for example, it does not compile under the toolchain).",
+          "rka_audit_dimensions": [
+            "scope_alignment"
+          ]
+        },
+        {
+          "id": "A3",
+          "title": "Selective data sets that hide deficiencies",
+          "description": "Input sets or datasets are chosen so that weaknesses do not show.",
+          "detection_signals": [
+            "Only small or favorable inputs; only the 'test' input size of a suite.",
+            "Corpus of attacks or traces chosen by the authors with no selection criteria."
+          ],
+          "remedy": "Use standard or reference inputs and explain dataset selection; report results on unfavorable inputs too.",
+          "rka_audit_dimensions": [
+            "scope_alignment",
+            "data_leakage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Improper handling of benchmark results",
+      "flaws": [
+        {
+          "id": "B1",
+          "title": "Microbenchmarks representing overall performance",
+          "description": "Results from microbenchmarks of individual operations are presented as the system's overall overhead.",
+          "detection_signals": [
+            "Headline overhead derived from a syscall or function-call microbenchmark.",
+            "No end-to-end application benchmark."
+          ],
+          "remedy": "Use microbenchmarks to explain costs, and report overall overhead with realistic application workloads.",
+          "rka_audit_dimensions": [
+            "metric_correctness"
+          ]
+        },
+        {
+          "id": "B2",
+          "title": "Throughput degraded by x% means overhead is x%",
+          "description": "A throughput drop is reported as the overhead, even though the system may have consumed much more CPU or other resources to sustain it.",
+          "detection_signals": [
+            "Network or I/O throughput compared without CPU utilization.",
+            "Server benchmark not saturated, so throughput hides cost."
+          ],
+          "remedy": "Report resource use (CPU load, cycles per request) alongside throughput, or measure at saturation.",
+          "rka_audit_dimensions": [
+            "metric_correctness"
+          ]
+        },
+        {
+          "id": "B3",
+          "title": "Bad math",
+          "description": "Arithmetic or denominator errors distort reported change. Going from 5s to 20s is a 300% increase, not 75%.",
+          "detection_signals": [
+            "Is change divided by the baseline?",
+            "Are percentage points confused with percent change?"
+          ],
+          "remedy": "Recompute change as (new - baseline) / baseline, with explicit units.",
+          "rka_audit_dimensions": [
+            "metric_correctness"
+          ]
+        },
+        {
+          "id": "B4",
+          "title": "No indication of significance of data",
+          "description": "Results lack variance, confidence intervals, or number of runs, so readers cannot tell whether differences are real.",
+          "detection_signals": [
+            "Single-run numbers.",
+            "No standard deviation, error bars, or run count."
+          ],
+          "remedy": "Repeat runs, report variance or confidence intervals and the run count, and test significance where differences are small.",
+          "rka_audit_dimensions": [
+            "metric_correctness",
+            "reproducibility"
+          ]
+        },
+        {
+          "id": "B5",
+          "title": "Incorrect averaging across benchmark scores",
+          "description": "Normalized results (ratios) are averaged with the arithmetic mean, which is biased; the geometric mean is appropriate for ratios.",
+          "detection_signals": [
+            "'Average overhead' computed as arithmetic mean of per-benchmark percentages."
+          ],
+          "remedy": "Use the geometric mean for normalized ratios and report per-benchmark results.",
+          "rka_audit_dimensions": [
+            "metric_correctness"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Using the wrong benchmarks",
+      "flaws": [
+        {
+          "id": "C1",
+          "title": "Benchmarking of simplified simulated system",
+          "description": "Measurements come from a simulator, emulator, or simplified prototype whose performance does not represent the real system.",
+          "detection_signals": [
+            "Overhead measured in QEMU or a cycle-approximate simulator for a claim about real hardware.",
+            "Prototype omits components the full system needs."
+          ],
+          "remedy": "Measure on real hardware or justify why the simulation is representative; label simulated numbers as such.",
+          "rka_audit_dimensions": [
+            "reproducibility",
+            "scope_alignment"
+          ]
+        },
+        {
+          "id": "C2",
+          "title": "Inappropriate and misleading benchmarks",
+          "description": "The benchmark does not exercise the mechanism being evaluated, or represents a workload unlike the target use.",
+          "detection_signals": [
+            "CPU-bound suite used to evaluate a defense that instruments I/O paths.",
+            "Toy programs used to claim server-scale performance."
+          ],
+          "remedy": "Select benchmarks that exercise the mechanism and reflect intended deployments; explain the choice.",
+          "rka_audit_dimensions": [
+            "scope_alignment"
+          ]
+        },
+        {
+          "id": "C3",
+          "title": "Same dataset for calibration and validation",
+          "description": "Parameters are tuned on the same data used to evaluate the system.",
+          "detection_signals": [
+            "Thresholds or heuristics derived from the evaluation set.",
+            "No separate calibration set."
+          ],
+          "remedy": "Separate calibration from validation data and state which was used for what.",
+          "rka_audit_dimensions": [
+            "data_leakage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "Improper comparison of benchmarking results",
+      "flaws": [
+        {
+          "id": "D1",
+          "title": "No proper baseline",
+          "description": "There is no comparison with the unmodified system or the baseline is unsuitable (different configuration, compiler flags, or build).",
+          "detection_signals": [
+            "Baseline compiled with different flags or a different compiler version.",
+            "No 'vanilla' run.",
+            "Already slowed reference system conceals the cost."
+          ],
+          "remedy": "Include the unmodified original system at its default settings, without the proposed defenses. Report configuration differences and any additional matched comparison.",
+          "rka_audit_dimensions": [
+            "baseline_fairness"
+          ]
+        },
+        {
+          "id": "D2",
+          "title": "Only evaluate against yourself",
+          "description": "The system is compared only with variants of itself, not with competing approaches.",
+          "detection_signals": [
+            "Comparison tables list only 'ours-v1' and 'ours-v2'."
+          ],
+          "remedy": "Compare with the strongest available related systems, or explain why comparison is impossible.",
+          "rka_audit_dimensions": [
+            "baseline_fairness"
+          ]
+        },
+        {
+          "id": "D3",
+          "title": "Unfair benchmarking of competitors",
+          "description": "Competing systems are run in unfavorable conditions: old versions, poor configurations, or setups different from their papers.",
+          "detection_signals": [
+            "Competitor numbers copied from a different platform.",
+            "Competitor not tuned or run with default settings while the proposed system is tuned."
+          ],
+          "remedy": "Run competitors on the same platform with recommended configurations and current versions; state any deviation.",
+          "rka_audit_dimensions": [
+            "baseline_fairness"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "Benchmarking omissions",
+      "flaws": [
+        {
+          "id": "E1",
+          "title": "Not all contributions evaluated",
+          "description": "Some claimed contributions have no corresponding measurement.",
+          "detection_signals": [
+            "A claimed optimization or feature appears in the contributions list but not in the evaluation."
+          ],
+          "remedy": "Map each contribution to an experiment; drop or qualify unevaluated ones.",
+          "rka_audit_dimensions": [
+            "scope_alignment",
+            "metric_correctness"
+          ]
+        },
+        {
+          "id": "E2",
+          "title": "Only measure runtime overhead",
+          "description": "Only execution time is reported, while memory, binary size, energy, or other costs are ignored.",
+          "detection_signals": [
+            "No memory, disk, binary-size, or energy figures for a mechanism that adds metadata or code."
+          ],
+          "remedy": "Report all relevant resource costs, especially those the mechanism plausibly increases.",
+          "rka_audit_dimensions": [
+            "metric_correctness"
+          ]
+        },
+        {
+          "id": "E3",
+          "title": "False positives/negatives not tested",
+          "description": "A detection or protection system is evaluated for overhead but not for whether it raises false alarms or misses attacks.",
+          "detection_signals": [
+            "No false-positive measurement on benign workloads.",
+            "No measurement of attacks missed."
+          ],
+          "remedy": "Measure false positives on realistic benign workloads and false negatives against a stated attack set.",
+          "rka_audit_dimensions": [
+            "metric_correctness"
+          ]
+        },
+        {
+          "id": "E4",
+          "title": "Elements of solution not tested incrementally",
+          "description": "The system has several components but only the full combination is measured, so readers cannot tell what each costs or contributes.",
+          "detection_signals": [
+            "No ablation or per-component overhead breakdown."
+          ],
+          "remedy": "Add each component incrementally and report its cost and effect.",
+          "rka_audit_dimensions": [
+            "metric_correctness",
+            "scope_alignment"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "title": "Missing information",
+      "flaws": [
+        {
+          "id": "F1",
+          "title": "Missing platform specification",
+          "description": "Hardware details (CPU model, cores, frequency settings, memory, device model) are not reported.",
+          "detection_signals": [
+            "No CPU model, frequency scaling or turbo setting, memory size, or device model."
+          ],
+          "remedy": "Report the full platform and relevant settings; capture them in create_experiment_run environment.",
+          "rka_audit_dimensions": [
+            "reproducibility"
+          ]
+        },
+        {
+          "id": "F2",
+          "title": "Missing software versions",
+          "description": "Versions of the OS, compiler, libraries, benchmarks, and compared systems are not given.",
+          "detection_signals": [
+            "'Linux' without kernel version; 'LLVM' without version."
+          ],
+          "remedy": "Report all relevant software versions and configurations; record the commit SHA.",
+          "rka_audit_dimensions": [
+            "reproducibility"
+          ]
+        },
+        {
+          "id": "F3",
+          "title": "Subbenchmarks not listed",
+          "description": "Only aggregate results are reported, hiding per-benchmark behavior.",
+          "detection_signals": [
+            "Single summary number for a suite; no per-benchmark table or figure."
+          ],
+          "remedy": "List per-benchmark results, at least in an appendix or artifact.",
+          "rka_audit_dimensions": [
+            "reproducibility",
+            "metric_correctness"
+          ]
+        },
+        {
+          "id": "F4",
+          "title": "Relative numbers only",
+          "description": "Only ratios of overheads are reported, without the overheads themselves.",
+          "detection_signals": [
+            "Can readers recover each underlying overhead?"
+          ],
+          "remedy": "Give the individual overheads alongside their ratio.",
+          "rka_audit_dimensions": [
+            "metric_correctness"
+          ]
+        }
+      ]
+    }
+  ],
+  "heiser_crimes": {
+    "source": "Gernot Heiser, 'Systems Benchmarking Crimes' (web essay, UNSW/seL4 group). Paraphrased; the SoK above builds on and extends it. HC-01 through HC-14 are suite-assigned labels for the web list.",
+    "crimes": [
+      {
+        "id": "HC-01",
+        "crime": "Running only a favorable subset of a benchmark suite without justification.",
+        "kouwe_refs": [
+          "A2"
+        ]
+      },
+      {
+        "id": "HC-02",
+        "crime": "Measuring only where the system shines and not checking for slowdowns elsewhere.",
+        "kouwe_refs": [
+          "A1"
+        ]
+      },
+      {
+        "id": "HC-03",
+        "crime": "Choosing inputs or data sets that hide weaknesses.",
+        "kouwe_refs": [
+          "A3"
+        ]
+      },
+      {
+        "id": "HC-04",
+        "crime": "Presenting microbenchmark results as if they described whole-system performance.",
+        "kouwe_refs": [
+          "B1"
+        ]
+      },
+      {
+        "id": "HC-05",
+        "crime": "Treating a throughput drop as the overhead while ignoring the extra CPU spent to sustain it.",
+        "kouwe_refs": [
+          "B2"
+        ]
+      },
+      {
+        "id": "HC-06",
+        "crime": "Obscuring actual costs through an incorrect overhead calculation or an unexplained ratio of overheads.",
+        "kouwe_refs": [
+          "B3",
+          "F4"
+        ]
+      },
+      {
+        "id": "HC-07",
+        "crime": "Giving no indication of variance or significance.",
+        "kouwe_refs": [
+          "B4"
+        ]
+      },
+      {
+        "id": "HC-08",
+        "crime": "Using the arithmetic mean to average normalized results.",
+        "kouwe_refs": [
+          "B5"
+        ]
+      },
+      {
+        "id": "HC-09",
+        "crime": "Benchmarking a simplified or simulated system in place of the real one.",
+        "kouwe_refs": [
+          "C1"
+        ]
+      },
+      {
+        "id": "HC-10",
+        "crime": "Using benchmarks that do not exercise the mechanism or do not represent real use.",
+        "kouwe_refs": [
+          "C2"
+        ]
+      },
+      {
+        "id": "HC-11",
+        "crime": "Calibrating and validating on the same data.",
+        "kouwe_refs": [
+          "C3"
+        ]
+      },
+      {
+        "id": "HC-12",
+        "crime": "No proper baseline, or comparing only against your own earlier versions.",
+        "kouwe_refs": [
+          "D1",
+          "D2"
+        ]
+      },
+      {
+        "id": "HC-13",
+        "crime": "Benchmarking competitors unfairly.",
+        "kouwe_refs": [
+          "D3"
+        ]
+      },
+      {
+        "id": "HC-14",
+        "crime": "Omitting platform specification, software versions, or sub-benchmark results.",
+        "kouwe_refs": [
+          "F1",
+          "F2",
+          "F3"
+        ]
+      }
+    ]
+  },
+  "security_examples": [
+    {
+      "flaw_ids": [
+        "A2",
+        "B5"
+      ],
+      "case": "A control-flow integrity scheme for embedded Linux gateways reports '4% average overhead' from 9 of 23 benchmarks, averaged arithmetically, with no baseline runtimes. Repair: full suite or justified subset, geometric mean, absolute times per benchmark."
+    },
+    {
+      "flaw_ids": [
+        "B2",
+        "E2"
+      ],
+      "case": "A TLS-inspection defense for a smart-home hub reports a 3% throughput drop but CPU use on the hub doubles and memory grows by tens of megabytes. Repair: report CPU load and memory at saturation."
+    },
+    {
+      "flaw_ids": [
+        "C1",
+        "F1"
+      ],
+      "case": "A PLC firmware integrity monitor measures scan-cycle overhead in an emulator only. Repair: measure on the physical controller model, report model and firmware version."
+    },
+    {
+      "flaw_ids": [
+        "D3"
+      ],
+      "case": "A memory-safety defense compares to a competitor's two-year-old release compiled without its recommended optimizations. Repair: current version, recommended settings, same platform."
+    }
+  ]
+}

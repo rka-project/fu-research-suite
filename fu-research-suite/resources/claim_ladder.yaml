@@ -1,0 +1,321 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Maps the evidence state of an RKA claim to the strongest wording a manuscript or proposal may use. The verb follows the evidence; the evidence never follows the verb. Use with rka_query operations claim_verification_pack and claim_scope before realizing any sentence that states a result.",
+  "usage_rules": [
+    "Determine the level from RKA records, not from how confident the draft sounds. Pull claim_verification_pack for the claim IDs a sentence depends on and read evidence_status, the claim_scope review_status, execution_audits verdicts, and the conditions on each observation.",
+    "When a sentence depends on several claims, it inherits the lowest level among them.",
+    "A verb from prohibited_verbs at the claim's level is an E1 or H2 finding routed to science, not an expression finding. Do not fix it by finding a synonym of equal strength.",
+    "Every scope condition listed in required_scope_condition_kinds must be expressible in the sentence or its paragraph. If the sentence drops one, restore it from claim_scope; do not invent a narrower or broader one.",
+    "Protected qualifiers are meaning, not style. E5 (stacked qualifiers) may remove only redundant copies, never the last copy of a protected qualifier.",
+    "Moving a claim up the ladder requires new RKA evidence (a new run, observation, audit, or reviewed scope). Prose revision alone cannot move it.",
+    "If the level cannot be determined (claim missing, scope draft, audit disputed), treat the claim as unverified_mechanism_hypothesis and raise a question to the PI instead of writing around the gap."
+  ],
+  "scope_condition_kinds": [
+    "dataset",
+    "population",
+    "platform",
+    "environment",
+    "threat_model",
+    "baseline",
+    "workload",
+    "metric",
+    "parameter",
+    "assumption",
+    "time_window",
+    "other"
+  ],
+  "levels": [
+    {
+      "id": "formal_or_mechanized_proof",
+      "rank": 5,
+      "summary": "The property is established by a proof whose assumptions are stated, ideally machine-checked (Coq, Isabelle, Lean, F*, TLA+ model checking within stated bounds, verified compilation).",
+      "rka_evidence_signals": [
+        "Claim of type result or method with evidence_status supported and claim_scope review_status reviewed.",
+        "An experiment observation or artifact locator (add_evidence_locator) pointing at the proof script or checker log with a content hash.",
+        "record_execution_audit on the proof-check run with verdict verified and a reproducibility check marked pass.",
+        "Every proof assumption recorded as a claim_scope condition of kind assumption or threat_model.",
+        "For model checking: the bound (state depth, number of principals, message count) recorded as a parameter condition."
+      ],
+      "allowed_verbs": [
+        "prove",
+        "guarantee (under the stated model)",
+        "establish",
+        "verify formally",
+        "ensure (within the model)",
+        "rule out (within the model)"
+      ],
+      "prohibited_verbs": [
+        "guarantee security (unqualified, without naming the model and assumptions)",
+        "eliminate (attacks outside the modeled adversary)",
+        "make impossible (for implementation-level or side-channel attacks the model does not capture)",
+        "prove for unbounded settings when only a bounded model check ran"
+      ],
+      "required_scope_condition_kinds": [
+        "threat_model",
+        "assumption",
+        "parameter",
+        "platform"
+      ],
+      "protected_qualifiers": [
+        "under the Dolev-Yao model / the stated adversary model",
+        "assuming the hardware root of trust is not compromised",
+        "for up to N sessions / bounded depth",
+        "for the verified core (not the unverified drivers or glue code)"
+      ],
+      "examples": [
+        {
+          "setting": "Pairing protocol for a BLE smart lock, verified in a symbolic protocol prover.",
+          "before": "Our protocol is provably secure against all relay and replay attacks.",
+          "after": "Under a Dolev-Yao network adversary, a mechanized proof shows that the protocol provides mutual authentication and replay resistance; distance-bounding relay attacks lie outside this model and are evaluated empirically in Section 6.",
+          "why": "The proof covers a symbolic adversary. Relay attacks on physical proximity are not captured, so the unqualified 'all relay attacks' broadens the claim beyond the proof."
+        },
+        {
+          "setting": "Bounded model check of a PLC firmware update state machine.",
+          "before": "We verify that the update procedure can never brick the controller.",
+          "after": "Model checking up to 12 interleaved update and power-loss events finds no reachable state in which the controller lacks a bootable image.",
+          "why": "Preserves the bound (parameter) and the property actually checked."
+        }
+      ]
+    },
+    {
+      "id": "multi_setting_verified",
+      "rank": 4,
+      "summary": "Reviewed empirical evidence holds across at least two materially different settings (devices, platforms, environments, datasets, or workloads), with audits that did not dispute the runs.",
+      "rka_evidence_signals": [
+        "evidence_status supported for the claim; claim_scope review_status reviewed.",
+        "Observations from two or more experiment runs whose platform, environment, dataset, or workload conditions differ in a way the claim generalizes over.",
+        "record_execution_audit verdict verified or verified_with_caveats on each run, with no data_leakage or baseline_fairness check marked fail.",
+        "Baselines recorded in create_experiment and observed in the same runs.",
+        "No unresolved contradicting claim in claim_verification_pack."
+      ],
+      "allowed_verbs": [
+        "demonstrate",
+        "show",
+        "consistently reduce / improve (across the tested settings)",
+        "generalize across (the named settings)",
+        "hold across"
+      ],
+      "prohibited_verbs": [
+        "prove",
+        "guarantee",
+        "always / in all cases",
+        "generalize to (untested device classes, vendors, or environments)",
+        "eliminate",
+        "solve"
+      ],
+      "required_scope_condition_kinds": [
+        "threat_model",
+        "platform",
+        "environment",
+        "dataset",
+        "baseline",
+        "metric"
+      ],
+      "protected_qualifiers": [
+        "across the N tested devices / vendors",
+        "against the adaptive attacker described in Section X",
+        "at the evaluated false-positive budget",
+        "relative to the named baseline",
+        "in the tested distance range"
+      ],
+      "examples": [
+        {
+          "setting": "LiDAR spoofing defense evaluated on two sensor models and two driving datasets.",
+          "before": "Our defense eliminates LiDAR spoofing attacks on autonomous vehicles.",
+          "after": "On two LiDAR models and two driving datasets, the defense rejects injected point clusters in every tested attack trace while discarding fewer than 1% of benign frames; we have not evaluated solid-state LiDARs.",
+          "why": "'Eliminates' and 'autonomous vehicles' broaden beyond the tested sensors. The after-version keeps platform, dataset, metric, and the untested boundary. Numbers here are illustrative placeholders, not results."
+        },
+        {
+          "setting": "Smart-home LLM-agent prompt-injection filter tested on three hub platforms.",
+          "before": "The filter makes smart-home agents immune to prompt injection.",
+          "after": "Across three hub platforms and the adaptive injection suite in Section 7, the filter blocks most injected device commands at the reported false-block rate; injections that arrive through device firmware updates remain out of scope.",
+          "why": "Immunity is a guarantee claim. Multi-setting evidence supports 'blocks across the tested platforms' with the threat model and metric kept."
+        }
+      ]
+    },
+    {
+      "id": "single_setting_verified",
+      "rank": 3,
+      "summary": "Reviewed empirical evidence in one setting (one device, testbed, dataset, or environment). The result is real but its generality is untested.",
+      "rka_evidence_signals": [
+        "evidence_status supported or partially_supported; claim_scope review_status reviewed.",
+        "Observations from runs that share a single platform, environment, or dataset condition.",
+        "record_execution_audit verdict verified or verified_with_caveats.",
+        "No second setting recorded, or a second setting with evidence_status inconclusive."
+      ],
+      "allowed_verbs": [
+        "show (in the named setting)",
+        "find",
+        "observe",
+        "achieve (on the named testbed)",
+        "suggest (beyond the setting)",
+        "indicate"
+      ],
+      "prohibited_verbs": [
+        "demonstrate generally",
+        "generalize",
+        "consistently (across unnamed settings)",
+        "prove",
+        "guarantee",
+        "is robust to (unqualified)",
+        "works on commodity devices (when one device was tested)"
+      ],
+      "required_scope_condition_kinds": [
+        "platform",
+        "environment",
+        "dataset",
+        "threat_model",
+        "metric"
+      ],
+      "protected_qualifiers": [
+        "on our testbed",
+        "for the one tested device model",
+        "in a controlled lab environment",
+        "on this dataset",
+        "in our setting"
+      ],
+      "examples": [
+        {
+          "setting": "Acoustic injection on MEMS microphones, tested on one smart speaker in an anechoic room.",
+          "before": "Inaudible commands can hijack commodity voice assistants from across a room.",
+          "after": "In an anechoic room, ultrasonic injection triggered commands on one smart-speaker model from up to the distance reported in Table 3; whether the attack carries to other microphone front ends is untested.",
+          "why": "One device and one environment support 'triggered on this model in this room', not 'commodity voice assistants'."
+        },
+        {
+          "setting": "BLE relay attack on a smart lock.",
+          "before": "Our relay attack breaks proximity-based unlocking in BLE smart locks.",
+          "after": "Our relay unlocked the tested BLE smart lock from outside its intended proximity range; locks that enforce round-trip timing were not tested.",
+          "why": "Keeps the single platform and the untested countermeasure boundary."
+        }
+      ]
+    },
+    {
+      "id": "observational_or_correlational",
+      "rank": 2,
+      "summary": "Measurement, survey, or correlational evidence. It establishes that a pattern exists in the observed population; it does not establish cause, mechanism, or prevalence outside the sample.",
+      "rka_evidence_signals": [
+        "Claim of type observation or evidence; evidence_status supported or partially_supported.",
+        "Observations with kind metric or qualitative from measurement runs, with no intervention or ablation condition recorded.",
+        "claim_scope conditions of kind population, dataset, or time_window.",
+        "Audits that mark scope_alignment warn when causal language appears."
+      ],
+      "allowed_verbs": [
+        "is associated with",
+        "co-occurs with",
+        "we observe",
+        "we measure",
+        "is more common among",
+        "correlates with",
+        "in our sample"
+      ],
+      "prohibited_verbs": [
+        "causes",
+        "leads to",
+        "drives",
+        "because of (as an established cause)",
+        "is responsible for",
+        "prevalent across the ecosystem (beyond the sampled population)",
+        "most / the majority of vendors (when the sample is not representative)"
+      ],
+      "required_scope_condition_kinds": [
+        "population",
+        "dataset",
+        "time_window",
+        "metric"
+      ],
+      "protected_qualifiers": [
+        "in our crawl of N firmware images",
+        "between <start> and <end>",
+        "among the surveyed operators",
+        "correlated with",
+        "in the sampled vendors"
+      ],
+      "examples": [
+        {
+          "setting": "Measurement of exposed industrial controllers via internet-wide scanning.",
+          "before": "Outdated firmware causes most ICS devices to be exposed online.",
+          "after": "Among the Modbus endpoints our scans reached during the measurement window, devices running older firmware branches were more often reachable without authentication.",
+          "why": "A scan shows co-occurrence in a time window and a reachable population, not cause or ecosystem-wide prevalence."
+        },
+        {
+          "setting": "Survey of smart-home users' update behavior.",
+          "before": "Automatic updates lead users to ignore security notifications.",
+          "after": "Respondents who had enabled automatic updates reported reading security notifications less often; the survey cannot separate this from other differences between the two groups.",
+          "why": "Keeps correlational verb and the confound."
+        }
+      ]
+    },
+    {
+      "id": "unverified_mechanism_hypothesis",
+      "rank": 1,
+      "summary": "A proposed mechanism, explanation, or expected result without reviewed evidence. Appropriate in proposals, motivation, and discussion when clearly marked as a hypothesis.",
+      "rka_evidence_signals": [
+        "Claim of type hypothesis or assumption; evidence_status unassessed or inconclusive.",
+        "claim_scope missing or review_status draft.",
+        "No experiment run, or runs that failed or were audited disputed or failed.",
+        "Any claim whose level cannot be determined."
+      ],
+      "allowed_verbs": [
+        "we hypothesize",
+        "we expect",
+        "may",
+        "could",
+        "we conjecture",
+        "is plausible because",
+        "we will test whether",
+        "a likely explanation is"
+      ],
+      "prohibited_verbs": [
+        "show",
+        "demonstrate",
+        "find",
+        "confirm",
+        "preliminary results show (without an RKA evidence ID)",
+        "is caused by",
+        "explains"
+      ],
+      "required_scope_condition_kinds": [
+        "assumption",
+        "threat_model"
+      ],
+      "protected_qualifiers": [
+        "we hypothesize",
+        "if <assumption> holds",
+        "we expect, but have not yet measured",
+        "a candidate explanation"
+      ],
+      "examples": [
+        {
+          "setting": "Explanation for why a PLC integrity monitor missed a tampered ladder-logic block.",
+          "before": "The miss is caused by the scan-cycle jitter of the controller.",
+          "after": "We hypothesize that scan-cycle jitter hid the timing signature of the tampered block; Section 8 lists the experiment that would test this.",
+          "why": "No run isolates jitter as the cause. Writing it as a cause would be an H2 finding (invented mechanism)."
+        },
+        {
+          "setting": "NSF proposal aim on sensor-fusion spoofing detection.",
+          "before": "Our preliminary results show that cross-sensor consistency detects all spoofing attacks.",
+          "after": "We hypothesize that physical consistency across camera, LiDAR, and IMU can expose spoofing that any single sensor misses; Thrust 2 tests this against an attacker who controls one sensor at a time.",
+          "why": "Without an RKA evidence ID, 'preliminary results show' is grant antipattern GA-08 (preliminary result without provenance)."
+        }
+      ]
+    }
+  ],
+  "cross_level_rules": [
+    {
+      "id": "CL-1",
+      "rule": "Negation is a claim. 'X does not affect Y' needs the same level as 'X affects Y', plus a reported power or sensitivity for the null result."
+    },
+    {
+      "id": "CL-2",
+      "rule": "Comparatives need the comparator. 'Faster', 'more robust', and 'lower overhead' must name the baseline recorded in create_experiment; otherwise the sentence is an H1 finding."
+    },
+    {
+      "id": "CL-3",
+      "rule": "Proposal text may describe planned work with future tense at any level, but any present-tense result inside it is held to the level of its RKA evidence."
+    },
+    {
+      "id": "CL-4",
+      "rule": "Abstracts and Figure 1 captions are held to the same level as the body. Compression may drop detail; it may not drop a protected qualifier."
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "cfp_override_rule": "Always verify current cycle CFP/Solicitation first; live call rules override static defaults",
+  "funder": "Security, Privacy, and Trust in Cyberspace (SaTC 2.0)",
+  "verify_status": "Check the current solicitation, notices and applicable SEED topic call.",
+  "program_structure": {
+    "RES": "Up to $1,200,000 for up to 4 years.",
+    "SEED": "Up to $300,000 for up to 2 years; 10-page Project Description. Check topic DCL and window.",
+    "EDU": "Acceptance paused per March 2026 NSF notice.",
+    "annual_cap": "Four per individual in a consecutive 12-month period: two RES, one EDU, one SEED. EDU pause still applies.",
+    "title": "Use SaTC 2.0: RES:, SaTC 2.0: RES: TTE: for the TTE option, or SaTC 2.0: SEED:. Research.gov prepends Collaborative Research: for a collaborative set submitted separately.",
+    "keywords": "End the Project Summary Overview with 1–6 prioritized keywords. Choose the first keyword from the solicitation’s topic list."
+  },
+  "required_documents": [
+    {
+      "id": "pappg_standard_set",
+      "title": "All PAPPG documents",
+      "note": "See nsf_pappg.yaml."
+    },
+    {
+      "id": "tte",
+      "title": "Transition to Education (TTE)",
+      "note": "NSF 25-515 describes a RES option with up to 2 pages and $50,000 within the RES total. The March 2026 notice pauses EDU and education-related proposals without naming the RES TTE option separately. Confirm current guidance before budgeting a TTE."
+    },
+    {
+      "id": "collaboration_plan",
+      "title": "Collaboration Plan",
+      "note": "Required for more than one investigator AND total budget > $600,000, even within one institution. Up to 2 pages."
+    },
+    {
+      "id": "data_management_plan",
+      "title": "Data Management and Sharing Plan",
+      "note": "Address sensitive data, vulnerabilities, and disclosure."
+    },
+    {
+      "id": "mentoring_plan",
+      "title": "Mentoring Plan",
+      "note": "When postdocs or graduate students are funded (verify)."
+    },
+    {
+      "id": "bpc_plan",
+      "title": "Broadening Participation in Computing Plan",
+      "note": "Required when total budget > $600,000 and a participating unit primarily conducts computing research and education."
+    },
+    {
+      "id": "personnel",
+      "title": "List of project personnel and partner organizations",
+      "note": "Include designated participants and organizations per NSF 25-515."
+    }
+  ],
+  "content_expectations": [
+    "A threat model per thrust: adversary goal, capability, knowledge, trust assumptions, exclusions (GA-13).",
+    "Evaluation against adaptive attackers with falsifiable criteria (GA-14).",
+    "Ethics plan for real devices, users, or vulnerability discovery (GA-11).",
+    "Broader Impacts that flow from the research (open testbeds, disclosure with vendor fixes, curriculum)."
+  ],
+  "review_dimensions": [
+    "Intellectual Merit: potential to advance knowledge",
+    "Broader Impacts: potential to benefit society and contribute to specific desired outcomes",
+    "Review element: extent to which activities explore creative, original, or potentially transformative concepts",
+    "Review element: whether the plan is well reasoned, well organized, based on a sound rationale, and includes a mechanism to assess success",
+    "Review element: qualifications of the individual, team, or organization",
+    "Review element: adequacy of resources available",
+    "Fit to RES or the SEED topic call."
+  ],
+  "adversarial_reviewer_personas": [
+    {
+      "id": "primary_expert",
+      "stance": "CREDIBILITY",
+      "focus": "Threat model realism, novelty over recent work, incremental-paper-trail risk (GA-01)."
+    },
+    {
+      "id": "secondary_adjacent_cise",
+      "stance": "ACCESSIBILITY",
+      "focus": "Can a reviewer from systems or ML restate the goal, gap, and thrusts after the first three pages?"
+    },
+    {
+      "id": "skeptic",
+      "stance": "SKEPTIC",
+      "focus": "Kill memo: the single strongest reason not to fund, about 200 words."
+    },
+    {
+      "id": "program_officer",
+      "stance": "PORTFOLIO",
+      "focus": "Fit to the solicitation and portfolio; budget matched to scope and solicitation."
+    },
+    {
+      "id": "sbe_or_policy_reviewer",
+      "stance": "INTERDISCIPLINARY",
+      "focus": "Human, economic, or policy dimensions when the proposal claims them."
+    }
+  ],
+  "common_rejection_signals": [
+    "Thrusts read as the next few papers with no unifying question (GA-01).",
+    "Thrusts depend on each other with no fallback (GA-04).",
+    "Evaluation plan cannot fail (GA-14).",
+    "Broader Impacts generic, with no activities or assessment (GA-06).",
+    "Preliminary results overstated or unsupported (GA-08).",
+    "A review criterion cannot be located in the text (GA-07).",
+    "Budget and plan disagree (GA-09).",
+    "No threat model or an unrealistic one (GA-13).",
+    "Attacks on commercial devices without a disclosure plan (GA-11).",
+    "Budget exceeds the designation limit."
+  ],
+  "verified_on": "2026-12-09",
+  "required_sections": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "kind": "section",
+      "match": [
+        "overview"
+      ],
+      "note": "Check this component in the Project Summary.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript",
+      "applies_to_document": [
+        "project_summary"
+      ]
+    },
+    {
+      "id": "intellectual_merit",
+      "title": "Intellectual Merit",
+      "kind": "section",
+      "match": [
+        "intellectual merit"
+      ],
+      "note": "Check this component in the Project Summary.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript",
+      "applies_to_document": [
+        "project_summary"
+      ]
+    },
+    {
+      "id": "broader_impacts",
+      "title": "Broader Impacts",
+      "kind": "section",
+      "match": [
+        "broader impacts"
+      ],
+      "note": "Broader Impacts is a component of the Summary and a separately labeled section in the Description. Check the indicated document.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript",
+      "applies_to_document": [
+        "project_summary",
+        "project_description"
+      ]
+    }
+  ],
+  "verified_against": "NSF 25-515",
+  "source_url": "https://www.nsf.gov/funding/opportunities/nsf-satc-us-national-science-foundation-security-privacy-trust/nsf25-515/solicitation",
+  "edu_notice": "https://www.nsf.gov/cise/updates/update-nsf-satc-education-proposals"
+}

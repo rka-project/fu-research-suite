@@ -1,0 +1,201 @@
+{
+  "cfp_override_rule": "Always verify current cycle CFP/Solicitation first; live call rules override static defaults",
+  "funder": "U.S. National Science Foundation: Proposal and Award Policies and Procedures Guide (PAPPG)",
+  "verify_status": "PAPPG versions change roughly yearly, and solicitations can override it. Read the PAPPG version in effect for the deadline and the solicitation's own instructions (verify).",
+  "required_documents": [
+    {
+      "id": "project_summary",
+      "title": "Project Summary",
+      "limit": "1 page (verify)",
+      "note": "Three labeled parts: Overview, Intellectual Merit, Broader Impacts. Third person."
+    },
+    {
+      "id": "project_description",
+      "title": "Project Description",
+      "limit": "15 pages unless the solicitation says otherwise (verify)",
+      "note": "Must contain a separate section labeled 'Broader Impacts'. Include 'Results from Prior NSF Support' if any PI or co-PI received NSF funding in the recent window defined by the PAPPG. URLs must not be used in the Project Description."
+    },
+    {
+      "id": "references_cited",
+      "title": "References Cited",
+      "limit": "no page limit",
+      "note": "Complete citations."
+    },
+    {
+      "id": "biographical_sketch",
+      "title": "Biographical Sketch",
+      "limit": "NSF-approved format, generated in SciENcv (verify)",
+      "note": "One per senior/key person."
+    },
+    {
+      "id": "current_and_pending_support",
+      "title": "Current and Pending (Other) Support",
+      "limit": "NSF-approved format via SciENcv (verify)",
+      "note": "One per senior/key person."
+    },
+    {
+      "id": "synergistic_activities",
+      "title": "Synergistic Activities",
+      "limit": "1 page per senior person in recent PAPPG versions (verify)",
+      "note": "Separate document in recent versions."
+    },
+    {
+      "id": "collaborators_affiliations",
+      "title": "Collaborators and Other Affiliations",
+      "limit": "NSF spreadsheet template",
+      "note": "Single-copy document."
+    },
+    {
+      "id": "budget_and_justification",
+      "title": "Budget and Budget Justification",
+      "limit": "justification up to 5 pages per budget (verify)",
+      "note": "Every line serves a task in the plan."
+    },
+    {
+      "id": "facilities_equipment",
+      "title": "Facilities, Equipment and Other Resources",
+      "limit": "no fixed limit",
+      "note": "Narrative only; list testbeds, devices, and compute the plan uses."
+    },
+    {
+      "id": "data_management_plan",
+      "title": "Data Management and Sharing Plan",
+      "note": "Prepare the DMSP with the Research.gov DMSP tool under PAPPG 24-1 Supplement 2 (NSF 26-202), effective April 27, 2026."
+    },
+    {
+      "id": "mentoring_plan",
+      "title": "Mentoring Plan",
+      "limit": "1 page (verify)",
+      "note": "Required when funding postdocs and, in recent PAPPG versions, graduate students (verify)."
+    },
+    {
+      "id": "letters_of_collaboration",
+      "title": "Letters of Collaboration",
+      "limit": "format specified by PAPPG (verify)",
+      "note": "Statement of intent to collaborate only; no endorsements."
+    }
+  ],
+  "merit_review": {
+    "criteria": [
+      "Intellectual Merit",
+      "Broader Impacts"
+    ],
+    "review_elements_note": "Both criteria are assessed using the same review elements listed in review_dimensions. Do not invent weights.",
+    "ratings": "Individual reviewers typically rate Excellent, Very Good, Good, Fair, Poor; panel recommendation categories vary by program (verify)."
+  },
+  "review_dimensions": [
+    "Intellectual Merit: potential to advance knowledge",
+    "Broader Impacts: potential to benefit society and contribute to specific desired outcomes",
+    "Review element: extent to which activities explore creative, original, or potentially transformative concepts",
+    "Review element: whether the plan is well reasoned, well organized, based on a sound rationale, and includes a mechanism to assess success",
+    "Review element: qualifications of the individual, team, or organization",
+    "Review element: adequacy of resources available"
+  ],
+  "adversarial_reviewer_personas": [
+    {
+      "id": "primary_expert",
+      "stance": "CREDIBILITY",
+      "focus": "Threat model realism, novelty over recent work, incremental-paper-trail risk (GA-01)."
+    },
+    {
+      "id": "secondary_adjacent_cise",
+      "stance": "ACCESSIBILITY",
+      "focus": "Can a reviewer from systems or ML restate the goal, gap, and thrusts after the first three pages?"
+    },
+    {
+      "id": "skeptic",
+      "stance": "SKEPTIC",
+      "focus": "Kill memo: the single strongest reason not to fund, about 200 words."
+    },
+    {
+      "id": "program_officer",
+      "stance": "PORTFOLIO",
+      "focus": "Fit to the solicitation and portfolio; budget matched to scope and solicitation."
+    }
+  ],
+  "common_rejection_signals": [
+    "Thrusts read as the next few papers with no unifying question (GA-01).",
+    "Thrusts depend on each other with no fallback (GA-04).",
+    "Evaluation plan cannot fail (GA-14).",
+    "Broader Impacts generic, with no activities or assessment (GA-06).",
+    "Preliminary results overstated or unsupported (GA-08).",
+    "A review criterion cannot be located in the text (GA-07).",
+    "Budget and plan disagree (GA-09).",
+    "Missing 'Broader Impacts' heading in the Project Description or a missing Project Summary part (return without review risk)."
+  ],
+  "verified_on": "2026-12-09",
+  "required_sections": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "kind": "section",
+      "match": [
+        "overview"
+      ],
+      "note": "Check this component in the Project Summary.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript",
+      "applies_to_document": [
+        "project_summary"
+      ]
+    },
+    {
+      "id": "intellectual_merit",
+      "title": "Intellectual Merit",
+      "kind": "section",
+      "match": [
+        "intellectual merit"
+      ],
+      "note": "Check this component in the Project Summary.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript",
+      "applies_to_document": [
+        "project_summary"
+      ]
+    },
+    {
+      "id": "broader_impacts",
+      "title": "Broader Impacts",
+      "kind": "section",
+      "match": [
+        "broader impacts"
+      ],
+      "note": "Broader Impacts is a component of the Summary and a separately labeled section in the Description. Check the indicated document.",
+      "applies_to": [
+        "attack",
+        "defense",
+        "system",
+        "measurement",
+        "sok",
+        "ml_sec"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "manuscript",
+      "applies_to_document": [
+        "project_summary",
+        "project_description"
+      ]
+    }
+  ],
+  "source_url": "https://www.nsf.gov/policies/document/pappg24-1-supplement-2",
+  "verified_against": "PAPPG 24-1 Chapter II and NSF 26-202 Supplement 2",
+  "proposal_preparation_url": "https://www.nsf.gov/policies/pappg/24-1/ch-2-proposal-preparation",
+  "ai_usage_note": "NSF encourages proposers to describe the extent and manner of generative AI use in the Project Description.",
+  "ai_policy_url": "https://www.nsf.gov/policies/ai/merit-review"
+}

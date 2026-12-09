@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">Fu Research &amp; Authoring Suite</title>
+  <!-- Shield (security), inset 13px from every edge -->
+  <path d="M64 13 L109 29 V62 C109 88 90 106 64 115 C38 106 19 88 19 62 V29 Z"
+        fill="none" stroke="#2563EB" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Knowledge graph: edges -->
+  <g stroke="#0EA5E9" stroke-width="4" stroke-linecap="round">
+    <line x1="44" y1="44" x2="64" y2="58"/>
+    <line x1="84" y1="44" x2="64" y2="58"/>
+    <line x1="44" y1="44" x2="84" y2="44"/>
+  </g>
+  <!-- Knowledge graph: nodes -->
+  <g fill="#0EA5E9">
+    <circle cx="44" cy="44" r="7"/>
+    <circle cx="84" cy="44" r="7"/>
+  </g>
+  <circle cx="64" cy="58" r="8" fill="#2563EB"/>
+  <!-- Pen nib (authoring) descending from the central node -->
+  <path d="M64 66 L76 82 L64 101 L52 82 Z" fill="#F59E0B"/>
+  <line x1="64" y1="80" x2="64" y2="99" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="64" cy="80" r="3" fill="#FFFFFF"/>
+</svg>

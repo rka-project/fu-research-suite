@@ -1,0 +1,799 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fu-research-suite/resources/change_report_7axis.json",
+  "title": "Seven-axis semantic change report",
+  "description": "Records the semantic effect of one revision patch on each axis independently, following rka-writer language-and-revision-protocol section 5. A surface category such as grammar or punctuation does not establish safety. 'Claims changed: none' alone is insufficient; every axis is reported. Any axis with status unknown forces review_required true.",
+  "type": "object",
+  "required": [
+    "report_id",
+    "issue_ids",
+    "base_revision",
+    "revised_revision",
+    "targets",
+    "protected_spans",
+    "axes",
+    "review_required",
+    "auto_apply_policy"
+  ],
+  "properties": {
+    "report_id": {
+      "type": "string"
+    },
+    "issue_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Finding ids this patch addresses. May be empty only for an author-initiated local edit."
+    },
+    "base_revision": {
+      "type": "string",
+      "description": "Exact base document revision or commit SHA. A changed base requires a fresh preview.",
+      "minLength": 1
+    },
+    "revised_revision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "location",
+          "intent_id"
+        ],
+        "properties": {
+          "location": {
+            "type": "string",
+            "description": "File plus section, paragraph, or line anchor."
+          },
+          "intent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Approved intent/contract ID or legacy:<span_id> for Advise / Polish.",
+            "pattern": "^(?:legacy:\\S+|(?!legacy:)\\S+)$"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "protected_spans": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Spans the patch was not allowed to alter (quotes, numbers, locked terms, required headings)."
+    },
+    "axes": {
+      "type": "object",
+      "required": [
+        "scientific_record",
+        "expressed_proposition",
+        "evidence_and_citations",
+        "quantitative_meaning",
+        "concept_and_terminology",
+        "discourse_and_mapping",
+        "style_and_authorization"
+      ],
+      "properties": {
+        "scientific_record": {
+          "type": "object",
+          "description": "Whether the canonical RKA claim, scope, or evidence interpretation changed. Restoring an approved qualifier can leave this unchanged while the expressed proposition changes.",
+          "required": [
+            "axis",
+            "status",
+            "detail"
+          ],
+          "properties": {
+            "axis": {
+              "const": "Scientific record"
+            },
+            "status": {
+              "enum": [
+                "unchanged",
+                "new_claim_version",
+                "new_scope_version",
+                "evidence_interpretation_changed",
+                "unknown"
+              ],
+              "description": "unknown requires human review."
+            },
+            "detail": {
+              "type": "string",
+              "description": "What changed or why it is preserved, in one or two sentences."
+            },
+            "rka_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "RKA ids (clm_, dec_, obs_, jrn_, lit_, ...) the judgment rests on."
+            }
+          },
+          "additionalProperties": false
+        },
+        "expressed_proposition": {
+          "type": "object",
+          "description": "What the sentence now says relative to the approved claim. A qualifier that was never approved is a new semantic proposal, not a restoration.",
+          "required": [
+            "axis",
+            "status",
+            "detail"
+          ],
+          "properties": {
+            "axis": {
+              "const": "Expressed proposition"
+            },
+            "status": {
+              "enum": [
+                "preserved",
+                "restored_omitted_approved_qualifier",
+                "narrowed",
+                "broadened",
+                "unknown"
+              ],
+              "description": "unknown requires human review."
+            },
+            "detail": {
+              "type": "string",
+              "description": "What changed or why it is preserved, in one or two sentences."
+            },
+            "rka_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "RKA ids (clm_, dec_, obs_, jrn_, lit_, ...) the judgment rests on."
+            }
+          },
+          "additionalProperties": false
+        },
+        "evidence_and_citations": {
+          "type": "object",
+          "description": "Citation keys, evidence locators, and whether support was re-reviewed.",
+          "required": [
+            "axis",
+            "status",
+            "detail"
+          ],
+          "properties": {
+            "axis": {
+              "const": "Evidence and citations"
+            },
+            "status": {
+              "enum": [
+                "selected_uses_unchanged",
+                "locator_changed",
+                "citation_added",
+                "citation_removed",
+                "support_re_reviewed",
+                "unknown"
+              ],
+              "description": "unknown requires human review."
+            },
+            "detail": {
+              "type": "string",
+              "description": "What changed or why it is preserved, in one or two sentences."
+            },
+            "rka_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "RKA ids (clm_, dec_, obs_, jrn_, lit_, ...) the judgment rests on."
+            }
+          },
+          "additionalProperties": false
+        },
+        "quantitative_meaning": {
+          "type": "object",
+          "description": "Each component of every quantitative statement. Matching numeric tokens is not enough: a preserved number can acquire the wrong metric, unit, or denominator.",
+          "required": [
+            "axis",
+            "status",
+            "detail"
+          ],
+          "properties": {
+            "axis": {
+              "const": "Quantitative meaning"
+            },
+            "status": {
+              "enum": [
+                "preserved",
+                "changed",
+                "not_applicable",
+                "unknown"
+              ],
+              "description": "unknown requires human review."
+            },
+            "detail": {
+              "type": "string",
+              "description": "What changed or why it is preserved, in one or two sentences."
+            },
+            "rka_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "RKA ids (clm_, dec_, obs_, jrn_, lit_, ...) the judgment rests on."
+            },
+            "components": {
+              "type": "object",
+              "required": [
+                "value",
+                "metric",
+                "unit",
+                "denominator",
+                "comparator",
+                "condition",
+                "uncertainty"
+              ],
+              "properties": {
+                "value": {
+                  "enum": [
+                    "preserved",
+                    "changed",
+                    "not_present",
+                    "unknown"
+                  ]
+                },
+                "metric": {
+                  "enum": [
+                    "preserved",
+                    "changed",
+                    "not_present",
+                    "unknown"
+                  ]
+                },
+                "unit": {
+                  "enum": [
+                    "preserved",
+                    "changed",
+                    "not_present",
+                    "unknown"
+                  ]
+                },
+                "denominator": {
+                  "enum": [
+                    "preserved",
+                    "changed",
+                    "not_present",
+                    "unknown"
+                  ]
+                },
+                "comparator": {
+                  "enum": [
+                    "preserved",
+                    "changed",
+                    "not_present",
+                    "unknown"
+                  ]
+                },
+                "condition": {
+                  "enum": [
+                    "preserved",
+                    "changed",
+                    "not_present",
+                    "unknown"
+                  ]
+                },
+                "uncertainty": {
+                  "enum": [
+                    "preserved",
+                    "changed",
+                    "not_present",
+                    "unknown"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "concept_and_terminology": {
+          "type": "object",
+          "description": "Term Lock compliance and concept identity.",
+          "required": [
+            "axis",
+            "status",
+            "detail"
+          ],
+          "properties": {
+            "axis": {
+              "const": "Concept and terminology"
+            },
+            "status": {
+              "enum": [
+                "concept_unchanged",
+                "alias_canonicalized",
+                "definition_changed",
+                "distinction_changed",
+                "unknown"
+              ],
+              "description": "unknown requires human review."
+            },
+            "detail": {
+              "type": "string",
+              "description": "What changed or why it is preserved, in one or two sentences."
+            },
+            "rka_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "RKA ids (clm_, dec_, obs_, jrn_, lit_, ...) the judgment rests on."
+            },
+            "term_lock_versions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "discourse_and_mapping": {
+          "type": "object",
+          "description": "Paragraph function, sentence order, and anchor mapping.",
+          "required": [
+            "axis",
+            "status",
+            "detail"
+          ],
+          "properties": {
+            "axis": {
+              "const": "Discourse and mapping"
+            },
+            "status": {
+              "enum": [
+                "function_and_order_preserved",
+                "function_revised",
+                "order_revised",
+                "anchors_remapped",
+                "unknown"
+              ],
+              "description": "unknown requires human review."
+            },
+            "detail": {
+              "type": "string",
+              "description": "What changed or why it is preserved, in one or two sentences."
+            },
+            "rka_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "RKA ids (clm_, dec_, obs_, jrn_, lit_, ...) the judgment rests on."
+            }
+          },
+          "additionalProperties": false
+        },
+        "style_and_authorization": {
+          "type": "object",
+          "description": "Whether a style choice is local or comes from a separately approved profile rule, with the exact approvals used.",
+          "required": [
+            "axis",
+            "status",
+            "detail"
+          ],
+          "properties": {
+            "axis": {
+              "const": "Style and authorization"
+            },
+            "status": {
+              "enum": [
+                "local_choice_only",
+                "separately_approved_profile_rule",
+                "no_style_change",
+                "unknown"
+              ],
+              "description": "unknown requires human review."
+            },
+            "detail": {
+              "type": "string",
+              "description": "What changed or why it is preserved, in one or two sentences."
+            },
+            "rka_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "RKA ids (clm_, dec_, obs_, jrn_, lit_, ...) the judgment rests on."
+            },
+            "approvals_used": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Decision or journal ids recording each approval."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "mechanism_or_complexity_introduced": {
+      "type": "boolean",
+      "description": "True if the revision adds a data structure, algorithm, causal mechanism, complexity bound, or guarantee (H2). True forces review_required."
+    },
+    "review_required": {
+      "type": "boolean"
+    },
+    "auto_apply_policy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Name of an explicit narrow mechanical policy authorizing automatic application, or null. No such policy is adopted by default."
+    },
+    "resolution_condition": {
+      "type": "string",
+      "description": "What would show the issue is resolved; checked after the patch."
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "axes": {
+                "properties": {
+                  "scientific_record": {
+                    "properties": {
+                      "status": {
+                        "const": "unknown"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "axes": {
+                "properties": {
+                  "expressed_proposition": {
+                    "properties": {
+                      "status": {
+                        "const": "unknown"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "axes": {
+                "properties": {
+                  "evidence_and_citations": {
+                    "properties": {
+                      "status": {
+                        "const": "unknown"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "axes": {
+                "properties": {
+                  "quantitative_meaning": {
+                    "properties": {
+                      "status": {
+                        "const": "unknown"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "axes": {
+                "properties": {
+                  "concept_and_terminology": {
+                    "properties": {
+                      "status": {
+                        "const": "unknown"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "axes": {
+                "properties": {
+                  "discourse_and_mapping": {
+                    "properties": {
+                      "status": {
+                        "const": "unknown"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "axes": {
+                "properties": {
+                  "style_and_authorization": {
+                    "properties": {
+                      "status": {
+                        "const": "unknown"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "mechanism_or_complexity_introduced": {
+                "const": true
+              }
+            },
+            "required": [
+              "mechanism_or_complexity_introduced"
+            ]
+          },
+          {
+            "required": [
+              "axes"
+            ],
+            "properties": {
+              "axes": {
+                "required": [
+                  "quantitative_meaning"
+                ],
+                "properties": {
+                  "quantitative_meaning": {
+                    "required": [
+                      "components"
+                    ],
+                    "properties": {
+                      "components": {
+                        "required": [
+                          "value"
+                        ],
+                        "properties": {
+                          "value": {
+                            "const": "unknown"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "axes"
+            ],
+            "properties": {
+              "axes": {
+                "required": [
+                  "quantitative_meaning"
+                ],
+                "properties": {
+                  "quantitative_meaning": {
+                    "required": [
+                      "components"
+                    ],
+                    "properties": {
+                      "components": {
+                        "required": [
+                          "metric"
+                        ],
+                        "properties": {
+                          "metric": {
+                            "const": "unknown"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "axes"
+            ],
+            "properties": {
+              "axes": {
+                "required": [
+                  "quantitative_meaning"
+                ],
+                "properties": {
+                  "quantitative_meaning": {
+                    "required": [
+                      "components"
+                    ],
+                    "properties": {
+                      "components": {
+                        "required": [
+                          "unit"
+                        ],
+                        "properties": {
+                          "unit": {
+                            "const": "unknown"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "axes"
+            ],
+            "properties": {
+              "axes": {
+                "required": [
+                  "quantitative_meaning"
+                ],
+                "properties": {
+                  "quantitative_meaning": {
+                    "required": [
+                      "components"
+                    ],
+                    "properties": {
+                      "components": {
+                        "required": [
+                          "denominator"
+                        ],
+                        "properties": {
+                          "denominator": {
+                            "const": "unknown"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "axes"
+            ],
+            "properties": {
+              "axes": {
+                "required": [
+                  "quantitative_meaning"
+                ],
+                "properties": {
+                  "quantitative_meaning": {
+                    "required": [
+                      "components"
+                    ],
+                    "properties": {
+                      "components": {
+                        "required": [
+                          "comparator"
+                        ],
+                        "properties": {
+                          "comparator": {
+                            "const": "unknown"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "axes"
+            ],
+            "properties": {
+              "axes": {
+                "required": [
+                  "quantitative_meaning"
+                ],
+                "properties": {
+                  "quantitative_meaning": {
+                    "required": [
+                      "components"
+                    ],
+                    "properties": {
+                      "components": {
+                        "required": [
+                          "condition"
+                        ],
+                        "properties": {
+                          "condition": {
+                            "const": "unknown"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "axes"
+            ],
+            "properties": {
+              "axes": {
+                "required": [
+                  "quantitative_meaning"
+                ],
+                "properties": {
+                  "quantitative_meaning": {
+                    "required": [
+                      "components"
+                    ],
+                    "properties": {
+                      "components": {
+                        "required": [
+                          "uncertainty"
+                        ],
+                        "properties": {
+                          "uncertainty": {
+                            "const": "unknown"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "review_required": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
+}
