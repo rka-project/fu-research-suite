@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 
 SUITE = Path(__file__).resolve().parents[3]
@@ -12,7 +13,19 @@ from validate_findings import collect  # Use the suite's existing stdlib JSON Sc
 
 SCHEMA = SUITE / "resources/review_receipt_v1.json"
 DECISIVE = {"supported", "bounded", "contradicted"}
-KNOWN_FAMILIES = {"gpt", "claude", "gemini"}
+FAMILY_PREFIXES = {
+    "gpt": ("gpt", "o1", "o3", "o4", "codex", "astra", "chatgpt"),
+    "claude": ("claude", "opus", "sonnet", "haiku", "fable"),
+    "gemini": ("gemini",),
+}
+KNOWN_FAMILIES = set(FAMILY_PREFIXES)
+RENDER_LOCATOR_RE = re.compile(
+    r"(?:\.(?:png|jpe?g|webp|pdf)\b|sha256:|page\s+\d|\bp\.\s*\d|\bpanel\b|\bf\d+-r\d+\b)",
+    re.IGNORECASE,
+)
+BARE_VERDICT_RESULTS = {
+    "looks good", "good", "ok", "okay", "pass", "passed", "lgtm", "fine", "checked", "verified",
+}
 ROLE_EVIDENCE = {
     "citation_checker": {"source_read"},
     "scientific_reviewer": {"source_read", "recomputed"},
@@ -41,9 +54,10 @@ def observed_family(model):
     if not known(model):
         return None
     name = model.strip().lower().split("/")[-1]
-    for family in sorted(KNOWN_FAMILIES):
-        if name == family or name.startswith(family + "-"):
-            return family
+    for family, prefixes in sorted(FAMILY_PREFIXES.items()):
+        for prefix in prefixes:
+            if name == prefix or name.startswith(prefix + "-") or name.startswith(prefix + "."):
+                return family
     return None
 
 
@@ -69,6 +83,13 @@ def check_semantics(r):
             errors.append(f"{r['role']} requires firsthand evidence of type " + " or ".join(sorted(needed)))
         if any(not known(item["locator"]) or not known(item["result"]) for item in r["evidence_checked"]):
             errors.append("a decisive verdict needs concrete evidence locators and results")
+        for item in r["evidence_checked"]:
+            if item["kind"] == "render_read":
+                if not RENDER_LOCATOR_RE.search(item["locator"]):
+                    errors.append("render_read requires a render artifact locator (file extension, sha256, page, or panel)")
+                cleaned_result = re.sub(r"[.!?\s]+$", "", item["result"].strip().lower())
+                if cleaned_result in BARE_VERDICT_RESULTS:
+                    errors.append("render_read result cannot be a bare rubber-stamp; record concrete pixel/legend/value observations")
     return errors
 
 

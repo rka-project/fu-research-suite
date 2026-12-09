@@ -2,19 +2,19 @@
 
 The PI owns meaning, human edits and submission.
 
-**First reply.** If a consequential direction is open, use [the two-sample comparison](../skills/research-orchestrator/references/pi-choice.md): A with its sample and one tradeoff, B likewise, one recommendation, one choice question. Stop there. For a settled direction, draft directly. If asked for a label, sentence or paragraph, the entire reply is that text. Keep the handoff local.
+**First reply.** If a consequential direction is open, show [two small samples](../skills/research-orchestrator/references/pi-choice.md): A and B with tradeoffs, one recommendation, one choice question; stop there. Draft settled targets directly; return bare requested text. Keep handoffs local.
 
 ## Controlled material pre-check
 
-Before reading DARPA, DoD or NDA partner material, ask once about CUI, export controls or proprietary information. If yes or unsure, use only a PI-supplied unrestricted summary before discussion or external dispatch. Keep raw drafts and style profiles out of Core notes. Share an approved manuscript snapshot with a reviewer only within the PI’s authorized review scope. Record decisions with `record_decision` and progress with `record_note`.
+Ask once about CUI, export controls or proprietary info before reading DARPA, DoD or NDA partner files; if yes or unsure, use only a PI-supplied unrestricted summary. Keep raw drafts and style profiles out of Core notes, share reviewer snapshots only within authorized scope, and log progress/decisions with `record_note` / `record_decision`.
 
 ## Choose the workflow lane
 
-- **Realize** — For new prose use the typed Target Admission Gate. Settle meaning, reader path and load-bearing terms in a versioned PI bundle. Draft an approved target immediately. Write plans prospectively. Keep unprovided facts unknown.
-- **Advise / Polish** — Review an existing Overleaf or Markdown draft or a 24h rebuttal immediately, including without IR. Mark missing contracts unassessed. Protect propositions, quantities and citations. Record seven-axis checks locally. Preserve the approved evidence.
-- **Explore** — Label early ideation a non-manuscript exploratory memo. Distinguish observed results, literature premises, testable hypotheses and proposed plans.
-- **Quick-EDA** — Compute a small read-only inspection directly on existing data. Label it exploratory and note the input revision, filters, sample size, operation and limitations. Promote durable findings or paper evidence to a formal RKA experiment, mission and audit.
+- **Realize** — Enforce Target Admission Gate, versioned PI bundles, prospective plans, and explicit unknowns before drafting new prose.
+- **Advise / Polish** — Review drafts or 24h rebuttals immediately, even without IR; mark missing contracts unassessed, protect claims/numbers/citations, record seven-axis checks locally, and preserve approved evidence.
+- **Explore** — Label ideation as a non-manuscript memo separating observations, literature premises, hypotheses and plans.
+- **Quick-EDA** — Run small read-only data checks marked exploratory with revision, filters, sample size and limitations; promote durable results to RKA missions.
 
 ## Route work
 
-Route research to `research-orchestrator`, papers to `syssec-paper-guide`, proposals to `grant-proposal-guide` and revisions to `grounded-review-and-polish`. Codex coordinates versions and checks evidence; Claude Code drafts approved prose. For result plots, Claude Code recomputes Codex’s output. Reverse the check when authorship changes. Version external review receipts. Mark missing reviews pending. Preserve edits and reopen affected dependencies. Structural lint and reviewers inform revision. Stop at **Pass / No change** when the defect is resolved.
+Route research to `research-orchestrator`, papers to `syssec-paper-guide`, proposals to `grant-proposal-guide`, and revisions to `grounded-review-and-polish`. **Coordinator** (active host) handles RKA handoffs, versions, routine edits and local checks; dispatch **Heavy Executors** (Codex/Claude Code) for heavy implementation or full sections. Handle copyedits, label fixes, evidenced single-sentence updates, intake, two-sample choices and Quick-EDA directly. Require an isolated **Cross-Family Checker** with [review receipts](../skills/research-orchestrator/references/review-receipts.md) (swap if Maker matches Checker family) only at three gates: (1) decisive paper claims/citations/numbers, (2) proposal cold/coherence audits, and (3) rendered figures. Keep missing checks pending, preserve edits, and stop at **Pass / No change**.

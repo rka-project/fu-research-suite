@@ -104,6 +104,24 @@ class FidelityTests(unittest.TestCase):
                           r"\figref{fig:a} and \crefrange{fig:b}{fig:c}.")
         self.assertEqual(self.cli("scan", main, "--fail-on", "MINOR", code=0), [])
 
+    def test_revision_plan_downgrades_declared_updates_but_catches_undeclared_drift(self):
+        before = self.write("old.tex", "Recall was 94% on Hub A.\nLatency stayed below 12 ms on Hub B.\n")
+        after = self.write("new.tex", "Recall was 82% on Hub A.\nLatency stayed below 12 ms on Hub B.\n")
+        plan = self.write("revision.json", json.dumps({
+            "version": 1,
+            "sources": {"S1": {"path": "eval.csv", "sha256": "deadbeef", "locator": "row 4"}},
+            "targets": [{"path": "new.tex", "base_sha256": "deadbeef", "edits": [
+                {"old": "Recall was 94% on Hub A.", "new": "Recall was 82% on Hub A.", "source_ids": ["S1"]}
+            ]}]
+        }))
+        findings = self.cli("diff", "--before", before, "--after", after, "--revision-plan", plan, code=0)
+        self.assertEqual(findings[0]["severity"], "INFO")
+        self.assertTrue(findings[0].get("evidenced_update"))
+        # Undeclared edit on line 2 still triggers CRITICAL exit 1.
+        drifted = self.write("drift.tex", "Recall was 82% on Hub A.\nLatency stayed below 8 ms on Hub B.\n")
+        bad = self.cli("diff", "--before", before, "--after", drifted, "--revision-plan", plan, code=1)
+        self.assertEqual([f["check"] for f in bad if f["severity"] != "INFO"], ["H1-number"])
+
 
 if __name__ == "__main__":
     unittest.main()

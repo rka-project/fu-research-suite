@@ -1,23 +1,23 @@
 # Proposal drafting and review handoff
 
-At intake, Codex freezes the solicitation and applicable updates, the exact proposal and attachment revisions, and any already approved PI choices. Record direct source locations and effective dates. Work from the existing project materials and only disclose material within the PI's authorized scope. Use the suite's controlled-material pre-check before handling DARPA, DoD or NDA material.
+At intake, the **Coordinator** freezes the solicitation and applicable updates, the exact proposal and attachment revisions, and any already approved PI choices. Record direct source locations and effective dates. Work from existing project materials and disclose only within the PI's authorized scope, running the controlled-material pre-check before handling DARPA, DoD or NDA material.
 
 ## Start with the science
 
-Claude Code writes a brief internal Explore memo when the framing is still open. Explain what is difficult, where current approaches fall short, the project insight, and how the proposed thrusts can test it. Offer a second framing when it changes the takeaway. The PI selects the scientific direction. On an already approved target, draft the actual Project Summary, thrust paragraph or Broader Impacts narrative immediately. A precise prospective method description can stand on its approved intent.
+The Coordinator (or Heavy Executor) writes a brief internal Explore memo when framing is open: what is difficult, where prior work falls short, the core insight, and how the proposed thrusts test it (offering two options when framing changes the takeaway). Once the PI selects the direction, draft the Project Summary, thrust paragraph or Broader Impacts immediately.
 
-Codex marks each load-bearing proposition as observation, literature premise, hypothesis, or planned work. Attach primary sources to observations and premises. Preserve the future tense of plans and specify the evaluation tied to each hypothesis. A missing preliminary result remains an evidence gap. A marker such as “proposed” does not justify a numerical effectiveness prediction.
+The Coordinator marks each load-bearing proposition as observation, literature premise, hypothesis, or planned work, attaching primary sources, future tense for plans, and explicit evaluations per hypothesis. Missing preliminary results stay visible as gaps; "proposed" never justifies a numeric gain claim.
 
 ## Split the materials for review
 
 | Deliverable | Who reads what | What comes back |
 |---|---|---|
-| Cold scientific reading | A fresh Claude session reads the proposed submission and public call. Exclude private IR, budget working notes and earlier critiques from this copy unless present in the review materials themselves. | Restate the research question and innovation, identify one link between method and intended payoff that is difficult to believe, and quote the target span. Record the model families observed for the reviewed draft and its actual reader. Mark their relationship unknown when either family is unknown. A known match is same-family, two distinct known families are cross-family. |
-| Independent scientific check | For a consequential claim, a fresh checker of a different known model family receives the target sentence, its primary sources and the verification question. Withhold the first reader's judgment until the checker returns. | Observed support, precise scope and contrary or unavailable evidence. Record the actual model and family if observable. |
-| Coherence review | Codex receives the complete frozen packet. Match each aim to method, data availability, success criterion, milestone, named personnel, effort and budget line. | For each conflict, cite both locations and explain which dependent tasks change. Offer a local correction when a prior approved decision settles the matter. |
-| Compliance review | Codex reads each applicable clause and current amendment, and inspects the corresponding submission field or actual rendered attachment. | A row with source version and clause/page, applicability, owning file/field and revision, observed measurement and unmet or unassessed requirement. Distinguish a portal field from a document heading. If only excerpts or source files were supplied, leave completeness and rendered-page checks unassessed. |
+| Cold scientific reading | An isolated **Cross-Family Checker** reads only the proposed submission and public call (exclude private IR, budget notes and earlier critiques). | Restate the research question and innovation, quote one hard-to-believe method-to-payoff link, and log reviewer provenance. |
+| Independent scientific check | A fresh **Cross-Family Checker** receives only the target sentence, primary sources and question (prior judgments withheld). | Observed support, precise scope and contrary or unavailable evidence. |
+| Coherence review | **Coordinator** inspects the complete frozen packet, matching aims to methods, data, success criteria, milestones, personnel and budget. | Cite both sides of any conflict and affected tasks; propose local fixes when prior PI decisions settle the issue. |
+| Compliance review | **Coordinator** checks each clause and amendment against the submission field or rendered attachment. | Table naming clause version, owning file/field and revision, measured value, and unassessed items (leave page/completeness unassessed on source excerpts). |
 
-Use the [review receipt](../../research-orchestrator/references/review-receipts.md) when another model is requested. Keep the local receipts for scientific reading, evidence and compliance distinct. A completed page-count check cannot resolve a scientific disagreement. If a reviewer is unavailable, keep the missing review visible while independent checks and approved prose proceed. A role assignment is not provenance for who wrote an existing draft. Put ordinary writing records in the local authoring IR and cite only research-level decisions in Core.
+Record model-family provenance and unavailable/same-family state per the [review receipt guide](../../research-orchestrator/references/review-receipts.md), keeping receipts for scientific reading, evidence and compliance distinct. Keep ordinary writing records in local authoring IR and record only research-level decisions in Core.
 
 ## Correct an unsupported achievement
 

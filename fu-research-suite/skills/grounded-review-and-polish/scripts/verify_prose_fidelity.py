@@ -634,6 +634,78 @@ def load_term_locks(path):
     return clean
 
 
+def load_revision_edits(path):
+    if not path:
+        return []
+    raw = read_text(path)
+    try:
+        plan = json.loads(raw)
+    except ValueError as exc:
+        raise InputError("revision-plan file %s must be JSON: %s" % (path, exc))
+    if not isinstance(plan, dict) or plan.get("version") != 1:
+        raise InputError("revision-plan file %s needs version 1" % path)
+    sources = plan.get("sources")
+    targets = plan.get("targets")
+    if not isinstance(sources, dict) or not sources or not isinstance(targets, list) or not targets:
+        raise InputError("revision-plan file %s needs nonempty 'sources' and 'targets'" % path)
+    edits = []
+    for target in targets:
+        for edit in target.get("edits") or []:
+            old, new = edit.get("old"), edit.get("new")
+            refs = edit.get("source_ids")
+            if not isinstance(old, str) or not old or not isinstance(new, str) or old == new:
+                raise InputError("each revision-plan edit needs nonempty 'old' and changed 'new'")
+            if not isinstance(refs, list) or not refs or any(r not in sources for r in refs):
+                raise InputError("each revision-plan edit needs known 'source_ids'")
+            edits.append({
+                "path": target.get("path"),
+                "old": old,
+                "new": new,
+                "source_ids": refs,
+                "old_norm": " ".join(normalize_quantities(old, True).split()),
+                "new_norm": " ".join(normalize_quantities(new, True).split()),
+                "old_cites": {k for k, _ in extract_cites(old)},
+                "new_cites": {k for k, _ in extract_cites(new)},
+            })
+    return edits
+
+
+def span_line_bounds(full_text, snippet):
+    idx = full_text.find(snippet)
+    if idx < 0:
+        return None
+    start_ln = line_of(full_text, idx)
+    end_ln = line_of(full_text, idx + len(snippet) - 1)
+    return (start_ln, end_ln)
+
+
+def matches_declared_edit(finding, edit, b_text, a_text):
+    chk = finding["check"]
+    if not (chk.startswith("H1-") or chk.startswith("citation-")):
+        return False
+    old_ok = new_ok = True
+    bef, aft = finding["before"], finding["after"]
+    if chk == "citation-context" and (isinstance(bef, dict) or isinstance(aft, dict)):
+        b_keys = set(bef or {})
+        a_keys = set(aft or {})
+        return bool((b_keys | a_keys) & (edit["old_cites"] | edit["new_cites"]))
+    if bef is not None:
+        b_str = str(bef)
+        old_ok = (b_str in edit["old"] or b_str in edit["old_norm"] or b_str in edit["old_cites"])
+    if aft is not None:
+        a_str = str(aft)
+        new_ok = (a_str in edit["new"] or a_str in edit["new_norm"] or a_str in edit["new_cites"])
+    if not (old_ok and new_ok):
+        return False
+    if finding["line"] is not None:
+        side_text = b_text if aft is None else a_text
+        side_snip = edit["old"] if aft is None else edit["new"]
+        bounds = span_line_bounds(side_text, side_snip)
+        if bounds is not None and not (bounds[0] <= finding["line"] <= bounds[1]):
+            return False
+    return True
+
+
 def phrase_re(phrase):
     parts = [re.escape(p) for p in phrase.split()]
     return re.compile(r"(?<![\w-])" + r"\s+".join(parts) + r"(?![\w-])", re.IGNORECASE)
@@ -717,6 +789,7 @@ def emit(findings, summary, as_json, label, fail_on):
 def run_diff(args):
     findings = []
     locks = load_term_locks(args.term_locks)
+    declared_edits = load_revision_edits(getattr(args, "revision_plan", None))
 
     def inspect(path):
         files = collect_files(path, findings, numeric_macros=True)
@@ -784,6 +857,17 @@ def run_diff(args):
             findings.append(mk("placeholder", "MAJOR",
                                "new unresolved placeholder introduced", None, p, ln))
 
+    if declared_edits:
+        for f in findings:
+            for edit in declared_edits:
+                if matches_declared_edit(f, edit, b_text, a_text):
+                    f["severity"] = "INFO"
+                    f["evidenced_update"] = True
+                    f["source_ids"] = list(edit["source_ids"])
+                    f["message"] = "%s (evidenced by revision plan: %s)" % (
+                        f["message"], ", ".join(edit["source_ids"]))
+                    break
+
     for f in findings:
         if "file" in f:
             continue
@@ -795,7 +879,8 @@ def run_diff(args):
 
     summary = summarize(findings, "diff", OrderedDict(
         [("before", args.before), ("after", args.after),
-         ("term_locks", args.term_locks)]))
+         ("term_locks", args.term_locks),
+         ("revision_plan", getattr(args, "revision_plan", None))]))
     return emit(findings, summary, args.json, args.after, args.fail_on)
 
 
@@ -1003,6 +1088,7 @@ def check_profile(name, group, titles, args):
 
 def run_scan(args):
     locks = load_term_locks(args.term_locks)
+    declared_edits = load_revision_edits(getattr(args, "revision_plan", None))
     findings = []
     suppressions = {}
     files = collect_files(args.draft, findings, suppressions=suppressions)
@@ -1111,6 +1197,7 @@ def build_parser():
     d.add_argument("--before", required=True, help="earlier version (.tex, .md, or text)")
     d.add_argument("--after", required=True, help="revised version")
     d.add_argument("--term-locks", help="Term Lock JSON file")
+    d.add_argument("--revision-plan", help="revision plan JSON declaring source-backed edits")
     d.add_argument("--json", action="store_true", help="emit JSON")
     s = sub.add_parser("scan", help="scan one draft for residue and missing pieces",
                        description="Scan a draft for placeholders, chat residue, undefined abstract "
