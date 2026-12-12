@@ -64,6 +64,7 @@ skills/syssec-paper-guide/references/figure-production.md
 resources/figure_gallery_index.jsonl
 skills/syssec-paper-guide/scripts/build_gallery_index.py
 skills/grounded-review-and-polish/vendor/review-academic-writing/VENDOR.json
+skills/grounded-review-and-polish/scripts/first_reading.py
 """.split()
 
 SKILLS = ["research-orchestrator", "syssec-paper-guide",
@@ -73,7 +74,8 @@ SCRIPTS = ["skills/grounded-review-and-polish/scripts/preview_revision.py",
            "skills/syssec-paper-guide/scripts/fig1_search.py",
            "skills/syssec-paper-guide/scripts/build_gallery_index.py",
            "skills/grounded-review-and-polish/scripts/verify_prose_fidelity.py",
-           "skills/grounded-review-and-polish/scripts/validate_findings.py"]
+           "skills/grounded-review-and-polish/scripts/validate_findings.py",
+           "skills/grounded-review-and-polish/scripts/first_reading.py"]
 
 results = []
 
