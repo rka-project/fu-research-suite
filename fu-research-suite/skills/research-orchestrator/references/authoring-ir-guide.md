@@ -78,6 +78,8 @@ A Paragraph Contract records five things:
 4. **Obligations:** the evidence or reasoning the paragraph must show, with Evidence Use ids. Definitions, transitions, and limitations need justification, not invented experiments.
 5. **Hand-off:** what the next unit may now assume.
 
+To test an approved contract's entry knowledge and takeaway against a reader who stops at the paragraph's start and end, see [Test a paragraph contract](../../grounded-review-and-polish/references/first-reading-check.md#test-a-paragraph-contract).
+
 Sentence Intents order the reasoning inside the paragraph. Each intent has a primary function (for example: orient, define, claim, evidence, warrant, contrast, limit, hand-off) and optionally a secondary one, the proposition it must express, the Evidence Uses it rests on, the locked terms it uses, and any protected qualifiers. Functions expose reasoning; they are not a mandatory pattern every paragraph must follow.
 
 ## 4. Loop C: expression lock

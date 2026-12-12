@@ -60,3 +60,20 @@ The findings are drafts. `collect` fills the mechanical fields and leaves the ju
 For each finding, read the later text. If the answer appears there, decide whether a first reader needs it earlier. When they do, the finding usually belongs to `discourse`: move or surface the answer. Add the smallest repair, or set `disposition: "no_change"`. Then adjudicate as the panel guide describes. Entries in `findings.cannot-place.json` are leads, not findings.
 
 Run [validate_findings.py](../scripts/validate_findings.py) with `--manuscript` on the findings file. Check each receipt with [validate_review_receipt.py](../../research-orchestrator/scripts/validate_review_receipt.py), described in the [receipt guide](../../research-orchestrator/references/review-receipts.md). A reader that failed or was left out has a `not_assessed` receipt that names the next action.
+
+## Test a paragraph contract
+
+A [Paragraph Contract](../../research-orchestrator/references/authoring-ir-guide.md) says what the reader holds when a paragraph starts and what they leave with. A reader stopped just before the paragraph tests the first; a reader stopped at its end tests the second.
+
+Write a map file that names the index block of each contract's paragraph: `{"eval-p1": "B0012"}`. Then replace the `plan` and `collect` commands above:
+
+```bash
+python3 "$REVIEW/scripts/first_reading.py" plan --index "$RUN/index.json" --contracts "$PROJECT_DIR/authoring-ir/contracts" --map "$RUN/map.json" --out "$RUN/plan.json"
+python3 "$REVIEW/scripts/first_reading.py" collect --index "$RUN/index.json" --events "$RUN/events" --manuscript "$PROJECT_DIR/paper/intro.md" --maker-tool claude_code --maker-model MAKER_MODEL --maker-family claude --out-findings "$RUN/findings.json" --out-receipts "$RUN/receipts" --plan "$RUN/plan.json" --contracts "$PROJECT_DIR/authoring-ir/contracts"
+```
+
+`--contracts` takes the contracts directory or a `bundle.json` whose `contracts` is a list of contract records. Only `approved` contracts are used unless you add `--include-unapproved`. `plan` reports the contracts it used and skipped. A paragraph in the first block gets no entry checkpoint. Where one paragraph's exit is the next one's entry, one reader serves both.
+
+The reader never sees a contract. `collect` also writes `findings.contract-sheet.json`: per contract, its `entry_knowledge`, `reader_question`, `takeaway`, and `hand_off` beside the reader's `understanding`, `cannot_place` entries, and finding ids at entry and at exit. Findings raised there carry `basis_id` `contract:<id>@v<version>:<entry|exit>`.
+
+The script fills no verdict. Compare each pair yourself and set `comparison`. A reader who lacks the entry knowledge usually sends work back to Loop B: the Spine or an earlier paragraph's hand-off. Record the mismatch as a `discourse` finding whose `basis_id` is the contract.
