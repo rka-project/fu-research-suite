@@ -105,6 +105,7 @@ Machine-read profiles and term-lock exports require JSON only. The .yaml extensi
 | [finding_schema.json](./resources/finding_schema.json) | Schema for typed review findings |
 | [executor_handoff_schema.json](./resources/executor_handoff_schema.json) | Schema for headless executor reports |
 | [fig1_security_subset.jsonl](./resources/fig1_security_subset.jsonl) | Offline Figure 1 exemplar metadata (no images) |
+| [figure_gallery_index.jsonl](./resources/figure_gallery_index.jsonl) | Offline gallery exemplar metadata for `fig1_search.py --gallery` (no images, no layout descriptions) |
 | [arp22_ml_sec.yaml](./resources/pitfalls/arp22_ml_sec.yaml) | ML-for-security pitfalls P1 to P10 with audit-dimension mappings |
 | [kouwe19_bench.yaml](./resources/pitfalls/kouwe19_bench.yaml) | Benchmarking flaws A1 to F4 and benchmarking crimes |
 | [grant_antipatterns.yaml](./resources/pitfalls/grant_antipatterns.yaml) | Proposal antipatterns GA-01 to GA-14 |
@@ -119,13 +120,13 @@ All scripts use only the Python standard library, make no network calls, and sup
 
 ### fig1_search.py
 
-[fig1_search.py](./skills/syssec-paper-guide/scripts/fig1_search.py) searches 324 ML-venue AI-security and general layout exemplars (ICLR/ICML/NeurIPS 2026) offline. Security-flagged records rank first unless `--all` is passed.
+[fig1_search.py](./skills/syssec-paper-guide/scripts/fig1_search.py) searches 324 ML-venue AI-security and general layout exemplars (ICLR/ICML/NeurIPS 2026) offline. Security-flagged records rank first unless `--all` is passed. `--gallery` adds 3,449 metadata-only records from [topconf-paper-figure-gallery](https://github.com/qwdwqfwq/topconf-paper-figure-gallery/tree/bf42ab854620603a6c92f43aee032efe0f346994) (ICLR, ICML, NeurIPS, CVPR, ACL and AAAI, 2023 to 2026), which have tier and award marks and no layout descriptions. The [search guide](./skills/syssec-paper-guide/references/fig1-roles-security.md#add-the-gallery-index) says when to add it. [build_gallery_index.py](./skills/syssec-paper-guide/scripts/build_gallery_index.py) rebuilds that index from a local copy of the gallery's `data/figures.json`.
 
 ```bash
 SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"
-python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" [--role ROLE] [--query TEXT] [--tags t1,t2] [--top N] [--corpus extra.jsonl ...] [--all] [--json]
-python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --show ID [--json]
-python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --list-roles
+python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" [--role ROLE] [--query TEXT] [--tags t1,t2] [--top N] [--gallery] [--corpus extra.jsonl ...] [--all] [--json]
+python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --show ID [--gallery] [--json]
+python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --list-roles [--gallery]
 ```
 
 Roles: `problem-setup`, `prior-vs-ours`, `concept`, `overview-framework`, `pipeline`, `teaser-result`, `analysis-finding`, `before-after`.
