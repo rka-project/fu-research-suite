@@ -5,12 +5,18 @@ Reads ../../../resources/fig1_security_subset.jsonl relative to this script,
 plus any local JSONL files passed with --corpus. Pure standard library: no
 network access, no access tokens, no remote fallback.
 
+--gallery also reads ../../../resources/figure_gallery_index.jsonl: 3,449
+records of topconf-paper-figure-gallery metadata (ICLR, ICML, NeurIPS, CVPR,
+ACL and AAAI, 2023 to 2026) with tier and award marks. A gallery record has no
+claim, layout, or panel description, and its security flag is a title keyword
+rule. Without --gallery the gallery index is not read.
+
 Usage:
   fig1_search.py [--role ROLE] [--query TEXT] [--tags t1,t2] [--top N]
-                 [--corpus extra.jsonl ...] [--all] [--json]
+                 [--gallery] [--corpus extra.jsonl ...] [--all] [--json]
                  [--atlas-root LOCAL_CHECKOUT [--full-atlas]]
-  fig1_search.py --show ID [--json]
-  fig1_search.py --list-roles
+  fig1_search.py --show ID [--gallery] [--json]
+  fig1_search.py --list-roles [--gallery]
 
 Ranking: records flagged security=true come first unless --all is given;
 within that, records are ordered by match score, primary-role match, tier
@@ -61,6 +67,9 @@ TIER_RANK = {"oral": 0, "spotlight": 1, "poster": 2}
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CORPUS = os.path.normpath(
     os.path.join(SCRIPT_DIR, "..", "..", "..", "resources", "fig1_security_subset.jsonl")
+)
+GALLERY_CORPUS = os.path.normpath(
+    os.path.join(SCRIPT_DIR, "..", "..", "..", "resources", "figure_gallery_index.jsonl")
 )
 
 # Field weights for free-text query matching.
@@ -197,11 +206,13 @@ def atlas_metadata(records, root):
                     metadata_sha256=hashlib.sha256(blob).hexdigest())
 
 
-def load_all(extra_paths, atlas_root=None, full_atlas=False):
+def load_all(extra_paths, atlas_root=None, full_atlas=False, gallery=False):
     seen = set()
     records = load_jsonl(DEFAULT_CORPUS, seen, strict=True)
     if full_atlas:
         expand_catalog(atlas_root, records, seen)
+    if gallery:
+        records.extend(load_jsonl(GALLERY_CORPUS, seen, strict=True))
     for path in extra_paths:
         records.extend(load_jsonl(path, seen))
     return records
@@ -296,6 +307,10 @@ def public(rec):
     return {k: v for k, v in rec.items() if not k.startswith("_")}
 
 
+def lacks_layout_note(rec):
+    return rec.get("annotation") == "none"
+
+
 def links_line(rec):
     links = rec.get("links") or {}
     parts = ["%s: %s" % (k, v) for k, v in links.items() if v]
@@ -307,8 +322,9 @@ def print_brief(rank, rec, score):
     role = rec.get("role") or "?"
     if rec.get("role2"):
         role += " / " + rec["role2"]
-    print("%2d. [%s] %s  (%s, %s, %s)  score=%.1f" % (
-        rank, flag, rec.get("id"), rec.get("venue", "?"), rec.get("tier", "?"), role, score))
+    print("%2d. [%s] %s  (%s, %s, %s)  score=%.1f%s" % (
+        rank, flag, rec.get("id"), rec.get("venue", "?"), rec.get("tier", "?"), role, score,
+        "  [no layout note]" if lacks_layout_note(rec) else ""))
     print("    %s" % rec.get("title", ""))
     if rec.get("claim"):
         print(textwrap.fill(rec["claim"], width=96, initial_indent="    claim:  ",
@@ -341,7 +357,12 @@ def print_full(rec):
     print("%-18s%s" % ("links:", links_line(rec)))
     extra = [k for k in rec if k not in order and k != "links" and not k.startswith("_")]
     for key in extra:
-        value = json.dumps(rec[key], ensure_ascii=False) if key == "atlas" else as_text(rec[key])
+        if key == "atlas":
+            value = json.dumps(rec[key], ensure_ascii=False)
+        elif isinstance(rec[key], list):
+            value = ", ".join(str(v) for v in rec[key])
+        else:
+            value = as_text(rec[key])
         print("%-18s%s" % (key + ":", value))
     if rec.get("role") in ROLE_HINTS:
         print("%-18s%s" % ("role means:", ROLE_HINTS[rec["role"]]))
@@ -352,14 +373,17 @@ def build_parser():
         prog="fig1_search.py",
         description=(
             "Offline search over Figure 1 exemplar metadata. Security-flagged records "
-            "rank first unless --all is given. No network access."
+            "rank first unless --all is given. --gallery adds the gallery index, whose "
+            "records have no layout description. No network access."
         ),
         epilog=(
             "Examples:\n"
             "  fig1_search.py --list-roles\n"
             "  fig1_search.py --role problem-setup --query \"prompt injection\" --top 5\n"
             "  fig1_search.py --role pipeline --tags jailbreak,threat-model --json\n"
-            "  fig1_search.py --show iclr26-0022"
+            "  fig1_search.py --show iclr26-0022\n"
+            "  fig1_search.py --gallery --role pipeline --query diffusion --all\n"
+            "  fig1_search.py --gallery --show tcfg-iclr2023-03"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -367,6 +391,9 @@ def build_parser():
     parser.add_argument("--query", help="free-text query over title, tags, claim, layout, panel description")
     parser.add_argument("--tags", help="comma-separated tags; exact or partial tag matches boost ranking")
     parser.add_argument("--top", type=int, default=10, help="number of results (default 10; 0 = all)")
+    parser.add_argument("--gallery", action="store_true",
+                        help="also search the shipped gallery index: 3,449 metadata-only records from six "
+                             "venues, 2023 to 2026, with tier and award marks and no layout descriptions")
     parser.add_argument("--corpus", nargs="+", metavar="JSONL", default=[],
                         help="extra local JSONL corpora (records without 'security' count as non-security)")
     parser.add_argument("--atlas-root", metavar="LOCAL_CHECKOUT",
@@ -376,8 +403,10 @@ def build_parser():
     parser.add_argument("--allow-role-fallback", action="store_true", help="allow unmatched exemplars of the selected role")
     parser.add_argument("--all", action="store_true", help="do not rank security-flagged records first")
     parser.add_argument("--json", action="store_true", help="emit JSON")
-    parser.add_argument("--show", metavar="ID", help="show one record in full")
-    parser.add_argument("--list-roles", action="store_true", help="list roles with record counts")
+    parser.add_argument("--show", metavar="ID",
+                        help="show one record in full (a tcfg- gallery ID needs --gallery)")
+    parser.add_argument("--list-roles", action="store_true",
+                        help="list roles with record counts (gallery records count only with --gallery)")
     return parser
 
 
@@ -391,7 +420,7 @@ def main(argv=None):
         parser.error("--full-atlas requires --atlas-root LOCAL_CHECKOUT")
     if args.atlas_root and not os.path.exists(os.path.join(args.atlas_root, ".git")):
         parser.error("--atlas-root must be a local Git checkout directory")
-    records = load_all(args.corpus, args.atlas_root, args.full_atlas)
+    records = load_all(args.corpus, args.atlas_root, args.full_atlas, args.gallery)
 
     if args.list_roles:
         counts = Counter(r.get("role") for r in records)
@@ -416,7 +445,8 @@ def main(argv=None):
                 else:
                     print_full(rec)
                 return 0
-        sys.stderr.write("fig1_search: no record with id %r\n" % args.show)
+        sys.stderr.write("fig1_search: no record with id %r%s\n" % (
+            args.show, "" if args.gallery else " (gallery records need --gallery)"))
         return 1
 
     tags = [t.strip() for t in args.tags.split(",")] if args.tags else []
@@ -469,6 +499,9 @@ def main(argv=None):
     for i, (rec, score, _) in enumerate(results, 1):
         print_brief(i, rec, score)
     print("\n%d result(s). Use --show ID for layout and panel details." % len(results))
+    if any(lacks_layout_note(rec) for rec, _, _ in results):
+        print("[no layout note] marks a metadata-only record. --show ID with the same corpus options "
+              "prints its links; open the figure to study its layout.")
     return 0
 
 
