@@ -168,12 +168,13 @@ Exit codes: 0 means valid, 1 means invalid, 2 means an input error.
 SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"
 PROJECT_DIR="/absolute/path/to/manuscript-project"
 python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/first_reading.py" index --manuscript "$PROJECT_DIR/draft.md" --out "$PROJECT_DIR/index.json"
-python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/first_reading.py" plan --index "$PROJECT_DIR/index.json" --out "$PROJECT_DIR/plan.json" (--section-ends [--max-level N] | --after-words N [N ...] | --through-block B0007 [B0012 ...])
-python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/first_reading.py" collect --index "$PROJECT_DIR/index.json" --events "$PROJECT_DIR/events" --manuscript "$PROJECT_DIR/draft.md" --maker-tool TOOL --maker-model MODEL --maker-family gpt|claude|gemini|other|unknown --out-findings "$PROJECT_DIR/findings.json" --out-receipts "$PROJECT_DIR/receipts"
+python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/first_reading.py" plan --index "$PROJECT_DIR/index.json" --out "$PROJECT_DIR/plan.json" (--section-ends [--max-level N] | --after-words N [N ...] | --through-block B0007 [B0012 ...] | --contracts PATH --map MAP.json [--include-unapproved])
+python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/first_reading.py" collect --index "$PROJECT_DIR/index.json" --events "$PROJECT_DIR/events" --manuscript "$PROJECT_DIR/draft.md" --maker-tool TOOL --maker-model MODEL --maker-family gpt|claude|gemini|other|unknown --out-findings "$PROJECT_DIR/findings.json" --out-receipts "$PROJECT_DIR/receipts" [--plan "$PROJECT_DIR/plan.json" --contracts PATH]
 ```
 
 - `plan` writes the plan file that `dispatch_reader.py prefix-batch --plan` accepts. `--section-ends` finds sections from Markdown headings; on LaTeX source use `--after-words` or `--through-block`.
 - `collect` writes draft findings, the readers' `cannot_place` leads, and one review receipt per checkpoint. It checks them with `validate_findings.py` and `validate_review_receipt.py` first and writes nothing if they are rejected.
+- `plan --contracts PATH --map MAP.json` stops one reader before and one at the end of each approved Paragraph Contract's paragraph. `PATH` is a contracts directory or a `bundle.json`; the map names each contract's index block. With `--plan` and `--contracts`, `collect` also writes `<findings stem>.contract-sheet.json`, which lays each contract beside the readers' understanding at its entry and exit. The script fills no verdict.
 - No command replaces an existing file. Exit codes: 0 means done, 2 means an input or usage error.
 
 Admission is a PI-guided workflow. The scripts do not prove semantic equivalence or submission readiness. Macro expansion, alignment after large rewrites, and metric interpretation can require manual inspection. No corpus-wide false-positive or false-negative rate has been measured.
