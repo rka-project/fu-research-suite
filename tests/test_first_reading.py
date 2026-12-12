@@ -132,7 +132,7 @@ class VendorPinTests(unittest.TestCase):
     def test_every_file_matches_its_recorded_sha256_and_no_other_file_exists(self):
         record = json.loads((VENDOR / "VENDOR.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(record), ["commit", "files", "license", "source"])
-        self.assertEqual(record["source"], "https://github.com/infinitywings/review-academic-writing")
+        self.assertEqual(record["source"], "https://github.com/rka-project/review-academic-writing")
         self.assertRegex(record["commit"], r"^[0-9a-f]{40}$")
         self.assertEqual(record["license"], "Apache-2.0")
         present = {p.relative_to(VENDOR).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()

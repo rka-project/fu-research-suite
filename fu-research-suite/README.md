@@ -162,7 +162,7 @@ Exit codes: 0 means valid, 1 means invalid, 2 means an input error.
 
 ### first_reading.py
 
-[first_reading.py](./skills/grounded-review-and-polish/scripts/first_reading.py) prepares a first-reading check and collects its results. A reader is shown the manuscript only up to a checkpoint and reports what it cannot follow there. The script calls no model. The readers are called by the vendored [dispatch_reader.py](./skills/grounded-review-and-polish/vendor/review-academic-writing/scripts/dispatch_reader.py), a pinned copy from [review-academic-writing](https://github.com/infinitywings/review-academic-writing). The [first-reading guide](./skills/grounded-review-and-polish/references/first-reading-check.md) gives the four commands in order.
+[first_reading.py](./skills/grounded-review-and-polish/scripts/first_reading.py) prepares a first-reading check and collects its results. A reader is shown the manuscript only up to a checkpoint and reports what it cannot follow there. The script calls no model. The readers are called by the vendored [dispatch_reader.py](./skills/grounded-review-and-polish/vendor/review-academic-writing/scripts/dispatch_reader.py), a pinned copy from [review-academic-writing](https://github.com/rka-project/review-academic-writing). The [first-reading guide](./skills/grounded-review-and-polish/references/first-reading-check.md) gives the four commands in order.
 
 ```bash
 SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"
