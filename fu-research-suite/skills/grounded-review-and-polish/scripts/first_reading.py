@@ -10,16 +10,26 @@ and opens no network connection. The readers are called by the pinned script
   first_reading.py index   --manuscript FILE --out index.json
   first_reading.py plan    --index index.json --out plan.json
                            (--section-ends [--max-level N] | --after-words N [N ...] |
-                            --through-block B0007 [B0012 ...])
+                            --through-block B0007 [B0012 ...] |
+                            --contracts PATH --map MAP.json [--include-unapproved])
   dispatch_reader.py prefix-batch --plan plan.json --profile PROFILE --index index.json
                            --events DIR --runtime ... --model ...
   first_reading.py collect --index index.json --events DIR --manuscript FILE
                            --maker-tool T --maker-model M --maker-family F
                            --out-findings findings.json --out-receipts DIR
+                           [--plan plan.json --contracts PATH]
 
 A block is a run of nonblank lines. Section ends are found from Markdown headings.
 A LaTeX \\section is not a Markdown heading, so on LaTeX source --section-ends gives
 one checkpoint at the end of the text; use --after-words or --through-block there.
+
+--contracts plans from the Authoring IR's Paragraph Contracts: one reader stops just
+before each contract's paragraph and one at its end. PATH is a contracts directory or
+a bundle.json whose "contracts" is a list of contract records. MAP.json names the
+index block of each contract's paragraph: {"<contract id>": "<block id>"}. With
+--plan and --contracts, collect also writes <findings stem>.contract-sheet.json, which
+lays each contract beside what the readers understood at its entry and exit. The
+comparison is left to the coordinator: the script fills no verdict.
 
 No command replaces an existing file.
 Exit codes: 0 done, 2 input or usage error; nothing is written after an error.
@@ -62,6 +72,12 @@ NO_REPAIR = ("Unassessed: a first-reading reader proposes no repair. "
              "The coordinator adds the smallest repair, or records No change.")
 TOOL_NAMES = {"claude": "claude_code", "codex": "codex", "http": "http_chat_completions"}
 UNDERSTANDING_CHARS = 300
+CONTRACT_FIELDS = ("entry_knowledge", "reader_question", "takeaway", "hand_off")
+CONTRACT_SUFFIXES = (".json", ".yaml", ".yml")
+# The rule of the dispatcher's FILE_LABEL for a plan id. Importing dispatch_reader would load its network modules.
+PLAN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+ROLE_SUFFIX = {"entry": "-in", "exit": "-out"}
+UNASSESSED = {"entry_knowledge_held": "unassessed", "takeaway_reached": "unassessed", "note": ""}
 
 
 class FirstReadingError(Exception):
@@ -94,6 +110,16 @@ def block_of_word(index, number):
     return next(b for b in index["blocks"] if b["start_offset"] <= offset < b["end_offset"])
 
 
+def plan_entry(index, plan_id, block, reason):
+    return {
+        "id": plan_id,
+        "anchor": {"block_id": block["block_id"], "quote": rp.closing_quote(block["text"])},
+        "mode": PLAN_MODE,
+        "reason": reason,
+        "words_seen": word_count(index["text"][:block["end_offset"]]),
+    }
+
+
 def plan_entries(index, prefix, stops):
     """Plan entries for (block, reason) pairs, in the order given."""
     entries = []
@@ -105,13 +131,7 @@ def plan_entries(index, prefix, stops):
                 "Two checkpoints stop at %s (%s; %s). They would send the same prefix to two readers; give one of them."
                 % (block_id, seen[block_id], reason))
         seen[block_id] = reason
-        entries.append({
-            "id": "%s%02d" % (prefix, number),
-            "anchor": {"block_id": block_id, "quote": rp.closing_quote(block["text"])},
-            "mode": PLAN_MODE,
-            "reason": reason,
-            "words_seen": word_count(index["text"][:block["end_offset"]]),
-        })
+        entries.append(plan_entry(index, "%s%02d" % (prefix, number), block, reason))
     return entries
 
 
@@ -136,6 +156,182 @@ def build_plan(index, section_ends=False, max_level=None, after_words=None, thro
                                 % (", ".join(unknown), index["blocks"][0]["block_id"], index["blocks"][-1]["block_id"]))
     return plan_entries(index, "B", [(blocks[name], "through block %s, named by the caller" % name)
                                      for name in through_blocks])
+
+
+# ---------------------------------------------------------------------------
+# paragraph contracts
+# ---------------------------------------------------------------------------
+
+def read_record(path):
+    try:
+        return json.loads(read_text(path))
+    except ValueError:
+        raise FirstReadingError("%s is not JSON. Machine-read records are JSON, whatever the extension." % path)
+
+
+def contract_record(value, source):
+    """One Paragraph Contract record of the Authoring IR: id, version, status, and its contract object."""
+    if isinstance(value, dict):
+        name, version, status, body = (value.get(key) for key in ("id", "version", "status", "contract"))
+        if (isinstance(name, str) and name and isinstance(version, int) and not isinstance(version, bool)
+                and isinstance(status, str) and isinstance(body, dict)):
+            return {"id": name, "version": version, "status": status,
+                    "fields": {field: body.get(field) for field in CONTRACT_FIELDS}}
+    raise FirstReadingError("%s: a contract record needs a string id, an integer version, a string status, "
+                            "and a contract object." % source)
+
+
+def load_contracts(path):
+    """{contract id: record} from a contracts directory (one record per file) or from a bundle.json."""
+    path = Path(path)
+    if path.is_dir():
+        files = sorted(p for p in path.iterdir() if p.is_file() and p.suffix in CONTRACT_SUFFIXES)
+        if not files:
+            raise FirstReadingError("%s holds no .json, .yaml, or .yml contract file." % path)
+        records = [contract_record(read_record(file), str(file)) for file in files]
+    else:
+        bundle = read_record(path)
+        rows = bundle.get("contracts") if isinstance(bundle, dict) else None
+        if not isinstance(rows, list) or not rows:
+            raise FirstReadingError("%s: a bundle is one JSON object whose \"contracts\" is a list of contract records." % path)
+        records = [contract_record(row, "%s: contracts[%d]" % (path, number)) for number, row in enumerate(rows)]
+    contracts = {record["id"]: record for record in records}
+    if len(contracts) != len(records):
+        raise FirstReadingError("%s names one contract id more than once." % path)
+    return contracts
+
+
+def build_contract_plan(index, contracts, mapping, include_unapproved=False):
+    """Checkpoints at the entry and the exit of each mapped contract's paragraph.
+
+    Returns (entries, used, skipped): `used` is (record, block id, entry plan id or None,
+    exit plan id) per contract in text order, `skipped` is (contract id, why).
+    """
+    position = {block["block_id"]: number for number, block in enumerate(index["blocks"])}
+    if not isinstance(mapping, dict) or not all(isinstance(value, str) for value in mapping.values()):
+        raise FirstReadingError("--map must hold one JSON object: {\"<contract id>\": \"<block id>\"}.")
+    unknown = [name for name in mapping if name not in contracts]
+    if unknown:
+        raise FirstReadingError("--map names %s, which --contracts does not hold." % ", ".join(unknown))
+    unknown = ["%s (for %s)" % (block_id, name) for name, block_id in mapping.items() if block_id not in position]
+    if unknown:
+        raise FirstReadingError("--map: %s is not a block of the index (%s to %s)."
+                                % (", ".join(unknown), index["blocks"][0]["block_id"], index["blocks"][-1]["block_id"]))
+    chosen, skipped = [], []
+    for name, record in contracts.items():
+        if record["status"] != "approved" and not include_unapproved:
+            skipped.append((name, "status %s" % record["status"]))
+        elif name not in mapping:
+            skipped.append((name, "no entry in the map"))
+        else:
+            chosen.append(record)
+    if not chosen:
+        raise FirstReadingError("No contract is both approved and in the map, so there is no checkpoint to plan.")
+    unfit = [record["id"] for record in chosen if PLAN_ID.fullmatch(record["id"]) is None]
+    if unfit:
+        raise FirstReadingError("Contract id %s cannot label a reader's files: a plan id is letters, digits, '_' or '-' only."
+                                % ", ".join(repr(name) for name in unfit))
+    chosen.sort(key=lambda record: position[mapping[record["id"]]])
+    stops = {}
+    used = []
+    for record in chosen:
+        block_id = mapping[record["id"]]
+        here = position[block_id]
+        roles = stops.setdefault(here, [])
+        if any(role["at"] == "exit" for role in roles):
+            raise FirstReadingError("The map gives %s to two contracts (%s and %s); one paragraph has one contract."
+                                    % (block_id, next(r["id"] for r in roles if r["at"] == "exit"), record["id"]))
+        # An exit goes first: it names the entry that a following paragraph's entry shares.
+        roles.insert(0, {"id": record["id"], "version": record["version"], "at": "exit"})
+        if here > 0:
+            stops.setdefault(here - 1, []).append({"id": record["id"], "version": record["version"], "at": "entry"})
+        used.append(record)
+    entries, plan_ids = [], {}
+    for here in sorted(stops):
+        roles = stops[here]
+        plan_id = roles[0]["id"] + ROLE_SUFFIX[roles[0]["at"]]
+        reason = "; ".join("%s the paragraph of contract %s v%d"
+                           % ("before" if role["at"] == "entry" else "end of", role["id"], role["version"]) for role in roles)
+        entry = plan_entry(index, plan_id, index["blocks"][here], reason)
+        entry["contract"] = roles
+        entries.append(entry)
+        plan_ids.update({(role["id"], role["at"]): plan_id for role in roles})
+    return entries, [(record, mapping[record["id"]], plan_ids.get((record["id"], "entry")), plan_ids[(record["id"], "exit")])
+                     for record in used], skipped
+
+
+def contract_checkpoints(plan, contracts, batch_ids):
+    """What a contract plan adds to collect: ({plan id: roles}, [(record, block id, entry plan id, exit plan id)]).
+
+    The plan names each contract by id and version; a contract edited since the plan was written is refused.
+    """
+    if not isinstance(plan, list) or not all(isinstance(e, dict) and isinstance(e.get("id"), str) for e in plan):
+        raise FirstReadingError("--plan must hold the JSON array that the plan command wrote.")
+    planned = [entry["id"] for entry in plan]
+    if sorted(planned) != sorted(batch_ids):
+        only_plan = sorted(set(planned) - set(batch_ids))
+        only_batch = sorted(set(batch_ids) - set(planned))
+        raise FirstReadingError("--plan and prefix-batch.json do not name the same plan ids (only in the plan: %s; only in "
+                                "prefix-batch.json: %s). Give the plan that was dispatched."
+                                % (", ".join(only_plan) or "none", ", ".join(only_batch) or "none"))
+    roles_at, places = {}, {}
+    for entry in plan:
+        roles = entry.get("contract", [])
+        anchor = entry.get("anchor")
+        if not isinstance(roles, list) or not isinstance(anchor, dict) or not isinstance(anchor.get("block_id"), str):
+            raise FirstReadingError("--plan entry %s: its contract roles or its anchor are malformed." % entry["id"])
+        for role in roles:
+            if not isinstance(role, dict) or role.get("at") not in ROLE_SUFFIX or (role.get("id"), role["at"]) in places:
+                raise FirstReadingError("--plan entry %s: a contract role is malformed or repeated." % entry["id"])
+            record = contracts.get(role["id"])
+            if record is None or record["version"] != role.get("version"):
+                raise FirstReadingError("--plan entry %s tests contract %s v%s, which --contracts does not hold at that "
+                                        "version. Plan again from the current contracts."
+                                        % (entry["id"], role.get("id"), role.get("version")))
+            places[(role["id"], role["at"])] = (entry["id"], anchor["block_id"])
+        if roles:
+            roles_at[entry["id"]] = roles
+    exits = {name: place for (name, at), place in places.items() if at == "exit"}
+    missing = sorted({name for name, _ in places} - set(exits))
+    if not exits or missing:
+        raise FirstReadingError("--plan has no exit checkpoint for %s; it is not a plan written with --contracts."
+                                % (", ".join(missing) or "any contract"))
+    return roles_at, [(contracts[name], block_id, places.get((name, "entry"), (None,))[0], plan_id)
+                      for name, (plan_id, block_id) in exits.items()]
+
+
+def contract_basis(roles, contract_blocks, anchor_block):
+    """basis_id of a finding raised at a contract checkpoint. Of two contracts, the one whose paragraph holds the anchor."""
+    in_paragraph = [r for r in roles if contract_blocks[r["id"]] == anchor_block]
+    role = (in_paragraph or [r for r in roles if r["at"] == "exit"] or roles)[0]
+    return "contract:%s@v%d:%s" % (role["id"], role["version"], role["at"])
+
+
+def reader_state(plan_id, entry, finding_ids, no_checkpoint):
+    """(state, reason): what the reader held at one checkpoint, or None and why there is nothing."""
+    if plan_id is None:
+        return None, no_checkpoint
+    if entry["observation"] is None:
+        outcome = entry["outcome"] if isinstance(entry["outcome"], str) and entry["outcome"].strip() else "no accepted answer"
+        return None, "The reader at %s gave no accepted answer (%s): %s" % (plan_id, entry["status"], outcome)
+    return {"plan_id": plan_id, "understanding": entry["observation"]["understanding"],
+            "cannot_place": entry["observation"].get("cannot_place", []), "finding_ids": finding_ids[plan_id]}, None
+
+
+def contract_sheet(used, entries, finding_ids):
+    """One row per contract: its own four fields, and the reader's state at its entry and exit, unjudged."""
+    by_plan = {entry["plan_id"]: entry for entry in entries}
+    rows = []
+    for record, block_id, entry_id, exit_id in used:
+        row = {"contract_id": record["id"], "version": record["version"], "block_id": block_id}
+        row.update(record["fields"])
+        for key, plan_id in (("at_entry", entry_id), ("at_exit", exit_id)):
+            row[key], row[key + "_reason"] = reader_state(
+                plan_id, by_plan.get(plan_id), finding_ids,
+                "The paragraph is the first block of the text, so no reader stops before it.")
+        row["comparison"] = dict(UNASSESSED)
+        rows.append(row)
+    return rows
 
 
 # ---------------------------------------------------------------------------
@@ -181,7 +377,7 @@ def place(block, quote, occurrences):
     return span, location
 
 
-def draft_finding(plan_id, number, issue, packet, blocks, occurrences):
+def draft_finding(plan_id, number, issue, packet, blocks, occurrences, basis_id):
     category, layer = READER_CATEGORY[issue["category"]]
     span, location = place(blocks[issue["anchor"]["block_id"]], issue["anchor"]["quote"], occurrences)
     return {
@@ -191,7 +387,7 @@ def draft_finding(plan_id, number, issue, packet, blocks, occurrences):
         "category": category,
         "exact_quote": span,
         "location": location,
-        "basis_id": "first-reading:%s:%s" % (plan_id, packet["checkpoint_id"]),
+        "basis_id": basis_id,
         "reader_consequence": issue["consequence"],
         "uncertainty": UNCERTAINTY[issue["confidence"]],
         "protected_meaning": "",
@@ -374,7 +570,13 @@ def collect(args):
     receipt_files = {e["plan_id"]: Path(args.out_receipts) / (e["plan_id"] + ".receipt.json") for e in entries}
     if len(receipt_files) != len(entries):
         raise FirstReadingError("prefix-batch.json names one plan id more than once.")
-    existing = [str(p) for p in [findings_file, leads_file, *receipt_files.values()] if os.path.lexists(p)]
+    roles_at, used, sheet_file = {}, [], None
+    if args.plan is not None:
+        roles_at, used = contract_checkpoints(rp.load_json(args.plan), load_contracts(args.contracts), list(receipt_files))
+        sheet_file = findings_file.with_name(findings_file.stem + ".contract-sheet.json")
+    contract_blocks = {record["id"]: block_id for record, block_id, _, _ in used}
+    outputs = [findings_file, leads_file, *receipt_files.values()] + ([sheet_file] if sheet_file else [])
+    existing = [str(p) for p in outputs if os.path.lexists(p)]
     if existing:
         raise FirstReadingError("Output already exists; choose new paths: " + ", ".join(existing))
 
@@ -392,7 +594,9 @@ def collect(args):
         if entry["observation"] is None:
             receipts[plan_id] = unassessed_receipt(receipt, entry["provenance"], entry["status"], entry["outcome"], batch_tool)
             continue
-        raised = [draft_finding(plan_id, number, issue, packet, blocks, occurrences)
+        raised = [draft_finding(plan_id, number, issue, packet, blocks, occurrences,
+                                contract_basis(roles_at[plan_id], contract_blocks, issue["anchor"]["block_id"])
+                                if plan_id in roles_at else "first-reading:%s:%s" % (plan_id, packet["checkpoint_id"]))
                   for number, issue in enumerate(entry["observation"]["issues"], 1)]
         findings += raised
         for item in entry["observation"].get("cannot_place", []):
@@ -413,6 +617,9 @@ def collect(args):
     rp.write_json_atomic(leads_file, leads)
     for plan_id, receipt in receipts.items():
         rp.write_json_atomic(receipt_files[plan_id], receipt)
+    if sheet_file:
+        rp.write_json_atomic(sheet_file, contract_sheet(
+            used, entries, {plan_id: receipt["finding_ids"] for plan_id, receipt in receipts.items()}))
 
     counts = {status: sum(1 for value in statuses.values() if value == status)
               for status in ("exact", "normalized", "quarantined")}
@@ -422,6 +629,8 @@ def collect(args):
         if statuses[finding["id"]] == "quarantined":
             print("  quarantined %s: verify manually: %s" % (finding["id"], finding["exact_quote"]))
     print("%d cannot_place lead(s) in %s." % (len(leads), leads_file))
+    if sheet_file:
+        print("%d contract row(s) in %s; every comparison is unassessed, for the coordinator to fill." % (len(used), sheet_file))
     for plan_id, receipt in receipts.items():
         print("  %s  %s  verdict=%s  %s" % (plan_id, receipt["run_status"], receipt["verdict"], receipt_files[plan_id]))
     return 0
@@ -462,6 +671,16 @@ def build_parser():
                                "(ids W01, ...). States a page boundary in words, because the source has no pages.")
     schedule.add_argument("--through-block", nargs="+", metavar="B0007",
                           help="One checkpoint at the end of each named block (ids B01, ...).")
+    schedule.add_argument("--contracts", metavar="PATH",
+                          help="Two checkpoints per approved Paragraph Contract: <id>-in at the end of the block before its "
+                               "paragraph and <id>-out at the end of its paragraph. PATH is a contracts directory (every "
+                               ".json, .yaml, .yml file, read as JSON) or a bundle.json whose \"contracts\" is a list of "
+                               "contract records. Needs --map. The reader is never shown a contract.")
+    plan.add_argument("--map", metavar="MAP.json",
+                      help="With --contracts: {\"<contract id>\": \"<block id>\"}, the index block of each contract's "
+                           "paragraph. A contract without an entry is skipped and listed.")
+    plan.add_argument("--include-unapproved", action="store_true",
+                      help="With --contracts: also use contracts whose status is not \"approved\".")
     plan.add_argument("--max-level", type=int, metavar="N",
                       help="With --section-ends: only headings of level 1 to N open a section.")
 
@@ -479,6 +698,11 @@ def build_parser():
     collect_cmd.add_argument("--maker-family", required=True, choices=("gpt", "claude", "gemini", "other", "unknown"))
     collect_cmd.add_argument("--out-findings", required=True, help="findings.json to write.")
     collect_cmd.add_argument("--out-receipts", required=True, metavar="DIR", help="Directory for the receipt files.")
+    collect_cmd.add_argument("--plan", metavar="plan.json",
+                             help="With --contracts: the plan written by plan --contracts and dispatched into --events. "
+                                  "Also write <findings stem>.contract-sheet.json: each contract beside the readers' "
+                                  "understanding at its entry and exit, with every comparison left unassessed.")
+    collect_cmd.add_argument("--contracts", metavar="PATH", help="With --plan: the contracts the plan was written from.")
     return parser
 
 
@@ -493,14 +717,29 @@ def main(argv=None):
         elif args.command == "plan":
             if args.max_level is not None and not args.section_ends:
                 raise FirstReadingError("--max-level applies to --section-ends only.")
-            entries = build_plan(load_index(args.index), args.section_ends, args.max_level,
-                                 args.after_words, args.through_block)
+            if (args.contracts is None) != (args.map is None) or (args.include_unapproved and args.contracts is None):
+                raise FirstReadingError("--contracts and --map are given together; --include-unapproved applies to them only.")
+            index = load_index(args.index)
+            used, skipped = [], []
+            if args.contracts is not None:
+                entries, used, skipped = build_contract_plan(index, load_contracts(args.contracts), read_record(args.map),
+                                                             args.include_unapproved)
+            else:
+                entries = build_plan(index, args.section_ends, args.max_level, args.after_words, args.through_block)
             rp.write_json_atomic(args.out, entries)
+            for record, block_id, entry_id, exit_id in used:
+                print("used     %s v%d  %s  entry %s  exit %s"
+                      % (record["id"], record["version"], block_id,
+                         entry_id or "none (the paragraph is the first block)", exit_id))
+            for name, why in skipped:
+                print("skipped  %s  %s" % (name, why))
             for entry in entries:
                 print("%s  %s  %d words seen  %s"
                       % (entry["id"], entry["anchor"]["block_id"], entry["words_seen"], entry["reason"]))
             print("%d checkpoint(s) -> %s" % (len(entries), args.out))
         else:
+            if (args.plan is None) != (args.contracts is None):
+                raise FirstReadingError("--plan and --contracts are given together.")
             return collect(args)
         return 0
     except (FirstReadingError, rp.ReviewDataError, vf.InputError, prose.InputError) as exc:

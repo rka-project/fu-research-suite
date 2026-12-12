@@ -589,5 +589,274 @@ class LatexEndToEndTests(ReaderCase):
         self.assertEqual(self.validate_receipt("B01")[0], 0)
 
 
+def contract(name, status="approved", version=1, **fields):
+    """A Paragraph Contract record in the shape of the Authoring IR guide's example. Invented text."""
+    body = {"entry_knowledge": "Reader knows what %s builds on." % name,
+            "reader_question": "What does %s settle?" % name,
+            "takeaway": "The point of %s." % name,
+            "obligations": ["state the limit"],
+            "hand_off": "Reader can now use %s." % name}
+    body.update(fields)
+    return {"id": name, "version": version, "status": status, "approved_in": "B-006" if status == "approved" else None,
+            "section": "Design", "contract": body, "sentence_intents": []}
+
+
+# intro-p1 is B0002, design-p1 is B0004 (after the heading B0003), design-p2 is B0005, eval-p1 is B0007.
+CONTRACTS = [contract("intro-p1"), contract("design-p1", version=2), contract("design-p2"),
+             contract("eval-p1", status="proposed"), contract("limits-p1")]
+BLOCK_MAP = {"intro-p1": "B0002", "design-p1": "B0004", "design-p2": "B0005", "eval-p1": "B0007"}
+
+
+class ContractCase(ReaderCase):
+    """A reader case with Paragraph Contracts as a directory and as a bundle, and the coordinator's map."""
+
+    def setUp(self):
+        super().setUp()
+        self.contracts = self.dir / "authoring-ir/contracts"
+        self.contracts.mkdir(parents=True)
+        for record, suffix in zip(CONTRACTS, (".yaml", ".json", ".yml", ".yaml", ".yaml")):
+            (self.contracts / (record["id"] + suffix)).write_text(json.dumps(record), encoding="utf-8")
+        (self.contracts / "README.md").write_text("Notes, not a record.\n", encoding="utf-8")
+        self.bundle = self.dir / "authoring-ir/bundle.json"
+        self.bundle.write_text(json.dumps({"contracts": CONTRACTS, "evidence_uses": [], "terms": [], "approvals": []}))
+        self.map = self.write_map(BLOCK_MAP)
+        self.sheet_path = self.dir / "review/findings.contract-sheet.json"
+
+    def write_map(self, mapping, name="map.json"):
+        (self.dir / name).write_text(json.dumps(mapping), encoding="utf-8")
+        return self.dir / name
+
+    def contract_plan(self, *options, contracts=None, mapping=None, out="plan.json", code=0):
+        done = run(FIRST_READING, "plan", "--index", self.index_path, "--out", self.dir / out,
+                   "--contracts", contracts or self.contracts, "--map", mapping or self.map, *options)
+        self.assertEqual(done.returncode, code, done.stdout + done.stderr)
+        if code:
+            self.assertFalse((self.dir / out).exists())
+            return done.stderr
+        return json.loads((self.dir / out).read_text(encoding="utf-8")), done.stdout
+
+    def collect_sheet(self, code=0, contracts=None):
+        return self.collect(*MAKER, "--plan", self.dir / "plan.json", "--contracts", contracts or self.contracts, code=code)
+
+    def sheet(self):
+        return {row["contract_id"]: row for row in json.loads(self.sheet_path.read_text(encoding="utf-8"))}
+
+
+class ContractPlanTests(ContractCase):
+    def test_each_contract_stops_a_reader_before_its_paragraph_and_at_its_end(self):
+        entries, report = self.contract_plan()
+        self.assertEqual([(e["id"], e["anchor"]["block_id"], e["contract"]) for e in entries], [
+            ("intro-p1-in", "B0001", [{"id": "intro-p1", "version": 1, "at": "entry"}]),
+            ("intro-p1-out", "B0002", [{"id": "intro-p1", "version": 1, "at": "exit"}]),
+            ("design-p1-in", "B0003", [{"id": "design-p1", "version": 2, "at": "entry"}]),
+            ("design-p1-out", "B0004", [{"id": "design-p1", "version": 2, "at": "exit"},
+                                        {"id": "design-p2", "version": 1, "at": "entry"}]),
+            ("design-p2-out", "B0005", [{"id": "design-p2", "version": 1, "at": "exit"}]),
+        ])
+        for entry in entries:
+            self.assertEqual(sorted(entry), ["anchor", "contract", "id", "mode", "reason", "words_seen"])
+            block = self.blocks[entry["anchor"]["block_id"]]
+            self.assertTrue(block["text"].endswith(entry["anchor"]["quote"]))
+            self.assertEqual(entry["words_seen"], self.words_through(block["block_id"]))
+        self.assertEqual(entries[3]["reason"], "end of the paragraph of contract design-p1 v2; "
+                                               "before the paragraph of contract design-p2 v1")
+        lines = report.splitlines()
+        self.assertIn("used     design-p1 v2  B0004  entry design-p1-in  exit design-p1-out", lines)
+        self.assertIn("used     design-p2 v1  B0005  entry design-p1-out  exit design-p2-out", lines)
+        self.assertIn("skipped  eval-p1  status proposed", lines)
+        self.assertIn("skipped  limits-p1  no entry in the map", lines)
+        self.assertIn("5 checkpoint(s)", report)
+
+    def test_a_bundle_gives_the_plan_its_contracts_directory_gives(self):
+        from_directory, _ = self.contract_plan()
+        from_bundle, _ = self.contract_plan(contracts=self.bundle, out="bundle-plan.json")
+        self.assertEqual(from_bundle, from_directory)
+
+    def test_a_paragraph_in_the_first_block_has_no_entry_checkpoint_and_the_report_says_so(self):
+        entries, report = self.contract_plan(mapping=self.write_map({"intro-p1": "B0001"}, "first.json"))
+        self.assertEqual([(e["id"], e["anchor"]["block_id"]) for e in entries], [("intro-p1-out", "B0001")])
+        self.assertIn("entry none (the paragraph is the first block)", report)
+
+    def test_an_unapproved_contract_is_used_only_with_the_flag(self):
+        entries, report = self.contract_plan("--include-unapproved")
+        self.assertEqual([e["id"] for e in entries][-2:], ["eval-p1-in", "eval-p1-out"])
+        self.assertEqual([(e["anchor"]["block_id"]) for e in entries][-2:], ["B0006", "B0007"])
+        self.assertNotIn("status proposed", report)
+        self.assertIn("skipped  limits-p1  no entry in the map", report)
+
+    def test_refusals_name_the_cause_and_write_nothing(self):
+        (self.dir / "prose").mkdir()
+        (self.dir / "prose/eval-p9.yaml").write_text("id: eval-p9\nversion: 1\nstatus: approved\n", encoding="utf-8")
+        (self.dir / "odd").mkdir()
+        (self.dir / "odd/odd.json").write_text(json.dumps(contract("eval p1/a")), encoding="utf-8")
+        (self.dir / "flat.json").write_text(json.dumps({"contracts": {"intro-p1": CONTRACTS[0]}}), encoding="utf-8")
+        cases = [
+            ("--map names ghost-p1, which --contracts does not hold", {"mapping": self.write_map({"ghost-p1": "B0002"}, "m1.json")}),
+            ("B0099 (for intro-p1) is not a block of the index", {"mapping": self.write_map({"intro-p1": "B0099"}, "m2.json")}),
+            ("gives B0004 to two contracts (design-p1 and design-p2)",
+             {"mapping": self.write_map({"design-p1": "B0004", "design-p2": "B0004"}, "m3.json")}),
+            ("No contract is both approved and in the map", {"mapping": self.write_map({"eval-p1": "B0007"}, "m4.json")}),
+            ("eval-p9.yaml is not JSON. Machine-read records are JSON", {"contracts": self.dir / "prose"}),
+            ("Contract id 'eval p1/a' cannot label a reader's files",
+             {"contracts": self.dir / "odd", "mapping": self.write_map({"eval p1/a": "B0002"}, "m5.json")}),
+            ('a bundle is one JSON object whose "contracts" is a list', {"contracts": self.dir / "flat.json"}),
+        ]
+        for message, options in cases:
+            self.assertIn(message, self.contract_plan(out="refused.json", code=2, **options))
+        self.assertIn("eval-p9.yaml", self.contract_plan(out="refused.json", code=2, contracts=self.dir / "prose"))
+        done = run(FIRST_READING, "plan", "--index", self.index_path, "--out", self.dir / "refused.json", "--contracts", self.contracts)
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("--contracts and --map are given together", done.stderr)
+        self.assertIn("not allowed with argument", self.plan("--section-ends", "--contracts", self.contracts, "--map", self.map,
+                                                             out="refused.json", code=2))
+        self.assertFalse((self.dir / "refused.json").exists())
+
+    def test_the_plan_id_rule_is_the_dispatchers(self):
+        import dispatch_reader
+        self.assertEqual(fr.PLAN_ID.pattern, dispatch_reader.FILE_LABEL.pattern)
+
+
+class ContractSheetTests(ContractCase):
+    def run_readers(self):
+        self.endpoint.model = "gemini-fixture-1"
+        self.endpoint.answers = {
+            "B0003": {"cannot_place": [{"anchor": {"block_id": "B0002", "quote": "hub-side check"}, "note": "Which hub?"}]},
+            "B0004": {"issues": [issue(1, "B0004", "RTB"), issue(2, "B0002", "relay attacker", "other", "minor")]},
+            "B0005": {"issues": [issue(1, "B0005", "after each firmware release")]},
+        }
+        entries, _ = self.contract_plan()
+        ids = [e["id"] for e in entries]
+        self.assertEqual(self.dispatch(), {plan_id: "ok" for plan_id in ids})
+        return ids
+
+    def test_the_sheet_lays_each_contract_beside_the_readers_state_and_fills_no_verdict(self):
+        ids = self.run_readers()
+        self.assertEqual(sorted(self.endpoint.requests), ["B0001", "B0002", "B0003", "B0004", "B0005"])
+        summary = self.collect_sheet()
+        self.assertIn("3 contract row(s)", summary)
+        self.assertIn("every comparison is unassessed", summary)
+
+        sheet = self.sheet()
+        self.assertEqual(list(sheet), ["intro-p1", "design-p1", "design-p2"])
+        unassessed = {"entry_knowledge_held": "unassessed", "takeaway_reached": "unassessed", "note": ""}
+        self.assertEqual(sheet["design-p1"], {
+            "contract_id": "design-p1", "version": 2, "block_id": "B0004",
+            "entry_knowledge": "Reader knows what design-p1 builds on.", "reader_question": "What does design-p1 settle?",
+            "takeaway": "The point of design-p1.", "hand_off": "Reader can now use design-p1.",
+            "at_entry": {"plan_id": "design-p1-in", "understanding": "The text so far describes work read through B0003.",
+                         "cannot_place": [{"anchor": {"block_id": "B0002", "quote": "hub-side check"}, "note": "Which hub?"}],
+                         "finding_ids": []},
+            "at_entry_reason": None,
+            "at_exit": {"plan_id": "design-p1-out", "understanding": "The text so far describes work read through B0004.",
+                        "cannot_place": [], "finding_ids": ["FR-design-p1-out-1", "FR-design-p1-out-2"]},
+            "at_exit_reason": None,
+            "comparison": unassessed})
+        self.assertEqual(sheet["design-p2"]["at_entry"], sheet["design-p1"]["at_exit"])
+        self.assertEqual(sheet["design-p2"]["at_exit"]["finding_ids"], ["FR-design-p2-out-1"])
+        self.assertEqual({row["block_id"] for row in sheet.values()}, {"B0002", "B0004", "B0005"})
+        for row in sheet.values():
+            self.assertEqual(row["comparison"], unassessed)
+            for key in ("at_entry", "at_exit"):
+                self.assertIsNotNone(row[key])
+
+        self.assertEqual({f["id"]: f["basis_id"] for f in self.findings()}, {
+            "FR-design-p1-out-1": "contract:design-p1@v2:exit",
+            "FR-design-p1-out-2": "contract:design-p1@v2:exit",
+            "FR-design-p2-out-1": "contract:design-p2@v1:exit"})
+        code, answer = self.validate_findings()
+        self.assertEqual((code, answer["schema_errors"], answer["quarantined_unanchored"]), (0, [], []), answer)
+        self.assertEqual(len(answer["valid_anchored"]), 3)
+        for plan_id in ids:
+            code, answer = self.validate_receipt(plan_id)
+            self.assertEqual((code, answer["accepted"], answer["errors"], answer["gate_errors"]), (0, True, [], []), answer)
+        self.assertEqual(self.written(), sorted(
+            ["review/findings.json", "review/findings.cannot-place.json", "review/findings.contract-sheet.json"]
+            + ["review/receipts/%s.receipt.json" % plan_id for plan_id in ids]))
+
+    def test_no_reader_is_sent_a_word_of_a_contract(self):
+        self.run_readers()
+        prompts = [p.read_text(encoding="utf-8") for p in self.events.glob("*.prompt.txt")]
+        self.assertEqual(len(prompts), 5)
+        for prompt in prompts:
+            for word in ("builds on", "settle", "The point of", "can now use", "design-p1", "intro-p1", "contract"):
+                self.assertNotIn(word, prompt)
+
+    def test_a_bundle_gives_the_same_sheet(self):
+        self.run_readers()
+        self.collect_sheet(contracts=self.bundle)
+        self.assertEqual(self.sheet()["design-p1"]["takeaway"], "The point of design-p1.")
+        self.assertEqual(len(self.sheet()), 3)
+
+    def test_a_reader_that_failed_at_an_entry_leaves_at_entry_null_with_the_reason(self):
+        self.endpoint.answers = {"B0003": "I could not read this."}
+        self.contract_plan()
+        statuses = self.dispatch(code=1)
+        self.assertEqual(statuses["design-p1-in"], "failed")
+        self.collect_sheet()
+        row = self.sheet()["design-p1"]
+        self.assertIsNone(row["at_entry"])
+        self.assertIn("The reader at design-p1-in gave no accepted answer (failed)", row["at_entry_reason"])
+        self.assertIn("two corrections were requested", row["at_entry_reason"])
+        self.assertEqual(row["at_exit"]["plan_id"], "design-p1-out")
+        self.assertIsNone(row["at_exit_reason"])
+        self.assertEqual(self.receipt("design-p1-in")["verdict"], "not_assessed")
+        self.assertEqual(self.validate_receipt("design-p1-in")[0], 0)
+
+    def test_a_first_block_paragraph_has_at_entry_null_because_no_reader_stops_before_it(self):
+        self.contract_plan(mapping=self.write_map({"intro-p1": "B0001"}, "first.json"))
+        self.dispatch()
+        self.collect_sheet()
+        row = self.sheet()["intro-p1"]
+        self.assertEqual((row["at_entry"], row["at_entry_reason"]),
+                         (None, "The paragraph is the first block of the text, so no reader stops before it."))
+        self.assertEqual(row["at_exit"]["plan_id"], "intro-p1-out")
+
+    def test_collect_refuses_a_plan_that_was_not_the_one_dispatched_and_half_of_the_two_options(self):
+        self.run_readers()
+        other = self.dir / "other-plan.json"
+        other.write_text(json.dumps(json.loads((self.dir / "plan.json").read_text())[1:]), encoding="utf-8")
+        message = self.collect(*MAKER, "--plan", other, "--contracts", self.contracts, code=2)
+        self.assertIn("do not name the same plan ids", message)
+        self.assertIn("only in prefix-batch.json: intro-p1-in", message)
+        self.assertIn("--plan and --contracts are given together", self.collect(*MAKER, "--plan", other, code=2))
+        newer = self.dir / "newer"
+        newer.mkdir()
+        for record in CONTRACTS:
+            (newer / (record["id"] + ".json")).write_text(json.dumps(dict(record, version=record["version"] + 1)))
+        self.assertIn("tests contract intro-p1 v1, which --contracts does not hold at that version",
+                      self.collect_sheet(code=2, contracts=newer))
+        self.assertEqual(self.written(), [])
+
+    def test_a_plan_of_another_schedule_is_not_a_contract_plan(self):
+        self.plan("--through-block", "B0002")
+        self.dispatch()
+        self.assertIn("it is not a plan written with --contracts", self.collect_sheet(code=2))
+        self.assertEqual(self.written(), [])
+
+    def test_without_the_two_options_collect_writes_what_it_wrote_before(self):
+        ids = self.run_readers()
+        self.collect()
+        self.assertFalse(self.sheet_path.exists())
+        self.assertEqual(self.written(), sorted(
+            ["review/findings.json", "review/findings.cannot-place.json"]
+            + ["review/receipts/%s.receipt.json" % plan_id for plan_id in ids]))
+        plain = {name: (self.dir / name).read_bytes() for name in self.written()}
+        self.assertEqual({f["id"]: f["basis_id"] for f in self.findings()}, {
+            "FR-design-p1-out-1": "first-reading:design-p1-out:" + self.checkpoint("design-p1-out"),
+            "FR-design-p1-out-2": "first-reading:design-p1-out:" + self.checkpoint("design-p1-out"),
+            "FR-design-p2-out-1": "first-reading:design-p2-out:" + self.checkpoint("design-p2-out")})
+
+        self.findings_path = self.dir / "review2/findings.json"
+        self.receipts = self.dir / "review2/receipts"
+        self.collect_sheet()
+        for name, before in plain.items():
+            after = (self.dir / name.replace("review/", "review2/")).read_bytes()
+            if name == "review/findings.json":
+                strip = lambda raw: [dict(f, basis_id=None) for f in json.loads(raw)]  # noqa: E731
+                self.assertEqual(strip(after), strip(before))
+            else:
+                self.assertEqual(after, before, name)
+
+
 if __name__ == "__main__":
     unittest.main()
