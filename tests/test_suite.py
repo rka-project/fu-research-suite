@@ -63,6 +63,9 @@ skills/grounded-review-and-polish/references/paper-rebuttal-exchange.md
 skills/syssec-paper-guide/references/figure-production.md
 resources/figure_gallery_index.jsonl
 skills/syssec-paper-guide/scripts/build_gallery_index.py
+skills/grounded-review-and-polish/vendor/review-academic-writing/VENDOR.json
+skills/grounded-review-and-polish/scripts/first_reading.py
+skills/grounded-review-and-polish/references/first-reading-check.md
 """.split()
 
 SKILLS = ["research-orchestrator", "syssec-paper-guide",
@@ -72,7 +75,8 @@ SCRIPTS = ["skills/grounded-review-and-polish/scripts/preview_revision.py",
            "skills/syssec-paper-guide/scripts/fig1_search.py",
            "skills/syssec-paper-guide/scripts/build_gallery_index.py",
            "skills/grounded-review-and-polish/scripts/verify_prose_fidelity.py",
-           "skills/grounded-review-and-polish/scripts/validate_findings.py"]
+           "skills/grounded-review-and-polish/scripts/validate_findings.py",
+           "skills/grounded-review-and-polish/scripts/first_reading.py"]
 
 results = []
 
@@ -314,8 +318,11 @@ for f in ROOT.rglob("*"):
                 hits8.append("%s:%s" % (f.relative_to(ROOT), w))
 check("8a. no HF_TOKEN / K-Dense strings anywhere in plugin", not hits8, "; ".join(hits8))
 check("8b. no broken symlinks", not broken_links, "; ".join(broken_links))
+# The pinned copy is listed by its own VENDOR.json; tests/test_first_reading.py checks every byte of it.
+VENDOR = "skills/grounded-review-and-polish/vendor/review-academic-writing/"
+pinned = {VENDOR + name for name in json.loads((ROOT / VENDOR / "VENDOR.json").read_text())["files"]}
 extra = [str(f.relative_to(ROOT)) for f in ROOT.rglob("*") if f.is_file()
-         and str(f.relative_to(ROOT)) not in MANIFEST]
+         and str(f.relative_to(ROOT)) not in MANIFEST and str(f.relative_to(ROOT)) not in pinned]
 check("8c. no files outside the manifest", not extra, "; ".join(extra))
 check("8d. tests live outside the plugin root", not (ROOT / "tests").exists())
 

@@ -61,6 +61,8 @@ An NSF panel reads many proposals in a short time. The simulation reproduces the
 
 Each rating reviewer rates both Intellectual Merit and Broader Impacts against the review elements in [nsf_pappg.yaml](../../../resources/funders/nsf_pappg.yaml), producing a matrix of elements by criterion. Each cell holds the evidence location, the weakness, and a suggested repair. Ratings use the scale the solicitation specifies; the common NSF scale is Excellent, Very Good, Good, Fair, Poor. Panel recommendation categories vary by program, so take them from the live call. CAREER-specific checks are in [nsf_career.yaml](../../../resources/funders/nsf_career.yaml) and the grant guide's [nsf-satc-career.md](../../../skills/grant-proposal-guide/references/nsf-satc-career.md). Proposal failure patterns use the GA-01 to GA-14 ids from [grant_antipatterns.yaml](../../../resources/pitfalls/grant_antipatterns.yaml).
 
+The secondary reviewer's check can also run as a [first-reading check](./first-reading-check.md) with `--after-words`. That reader receives only the first two pages, which enforces the boundary the persona describes.
+
 The scribe is a separate session. It reads the individual reviews, not the proposal history. It must not add concerns of its own, so the summary stays traceable to individual findings.
 
 ## 4. DARPA program manager persona

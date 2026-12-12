@@ -91,7 +91,7 @@ To let an executor read the same guidance, pass the plugin directory with `--add
 | [research-orchestrator](./skills/research-orchestrator/SKILL.md) | Portfolio review, missions, executor dispatch, admission control, upstream impact review | [rka-3.1-playbook.md](./skills/research-orchestrator/references/rka-3.1-playbook.md), [executor-dispatch.md](./skills/research-orchestrator/references/executor-dispatch.md), [authoring-ir-guide.md](./skills/research-orchestrator/references/authoring-ir-guide.md) |
 | [syssec-paper-guide](./skills/syssec-paper-guide/SKILL.md) | Security papers from paper type and threat model through evaluation, appendices, Figure 1, and admitted drafting (stages T0 to T5) | [prose-craft-syssec.md](./skills/syssec-paper-guide/references/prose-craft-syssec.md), [threat-model-eval.md](./skills/syssec-paper-guide/references/threat-model-eval.md), [ethics-openscience.md](./skills/syssec-paper-guide/references/ethics-openscience.md), [fig1-roles-security.md](./skills/syssec-paper-guide/references/fig1-roles-security.md) |
 | [grant-proposal-guide](./skills/grant-proposal-guide/SKILL.md) | NSF and DARPA proposals from solicitation intake through Thrust architecture, drafting, coherence, panel simulation, and compliance lint (stages G0 to G6) | [prose-craft-grants.md](./skills/grant-proposal-guide/references/prose-craft-grants.md), [nsf-satc-career.md](./skills/grant-proposal-guide/references/nsf-satc-career.md), [darpa-coherence.md](./skills/grant-proposal-guide/references/darpa-coherence.md) |
-| [grounded-review-and-polish](./skills/grounded-review-and-polish/SKILL.md) | Anchored review, meaning-preserving revision, fidelity checks, PC and panel simulation, rebuttals | [term-and-style.md](./skills/grounded-review-and-polish/references/term-and-style.md), [panel-pc-rebuttal.md](./skills/grounded-review-and-polish/references/panel-pc-rebuttal.md) |
+| [grounded-review-and-polish](./skills/grounded-review-and-polish/SKILL.md) | Anchored review, meaning-preserving revision, fidelity checks, PC and panel simulation, first-reading check, rebuttals | [term-and-style.md](./skills/grounded-review-and-polish/references/term-and-style.md), [panel-pc-rebuttal.md](./skills/grounded-review-and-polish/references/panel-pc-rebuttal.md), [first-reading-check.md](./skills/grounded-review-and-polish/references/first-reading-check.md) |
 
 ## Shared resources
 
@@ -116,7 +116,7 @@ Every venue and funder file opens with `cfp_override_rule`. Always verify the cu
 
 ## Scripts
 
-All scripts use only the Python standard library, make no network calls, and support `--help`.
+All scripts use only the Python standard library and support `--help`. The suite's own scripts make no network calls. The vendored `dispatch_reader.py` calls the model you name, and only when you run it.
 
 ### fig1_search.py
 
@@ -159,6 +159,22 @@ python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/validate_findings.
 ```
 
 Exit codes: 0 means valid, 1 means invalid, 2 means an input error.
+
+### first_reading.py
+
+[first_reading.py](./skills/grounded-review-and-polish/scripts/first_reading.py) prepares a first-reading check and collects its results. A reader is shown the manuscript only up to a checkpoint and reports what it cannot follow there. The script calls no model. The readers are called by the vendored [dispatch_reader.py](./skills/grounded-review-and-polish/vendor/review-academic-writing/scripts/dispatch_reader.py), a pinned copy from [review-academic-writing](https://github.com/rka-project/review-academic-writing). The [first-reading guide](./skills/grounded-review-and-polish/references/first-reading-check.md) gives the four commands in order.
+
+```bash
+SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"
+PROJECT_DIR="/absolute/path/to/manuscript-project"
+python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/first_reading.py" index --manuscript "$PROJECT_DIR/draft.md" --out "$PROJECT_DIR/index.json"
+python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/first_reading.py" plan --index "$PROJECT_DIR/index.json" --out "$PROJECT_DIR/plan.json" (--section-ends [--max-level N] | --after-words N [N ...] | --through-block B0007 [B0012 ...])
+python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/first_reading.py" collect --index "$PROJECT_DIR/index.json" --events "$PROJECT_DIR/events" --manuscript "$PROJECT_DIR/draft.md" --maker-tool TOOL --maker-model MODEL --maker-family gpt|claude|gemini|other|unknown --out-findings "$PROJECT_DIR/findings.json" --out-receipts "$PROJECT_DIR/receipts"
+```
+
+- `plan` writes the plan file that `dispatch_reader.py prefix-batch --plan` accepts. `--section-ends` finds sections from Markdown headings; on LaTeX source use `--after-words` or `--through-block`.
+- `collect` writes draft findings, the readers' `cannot_place` leads, and one review receipt per checkpoint. It checks them with `validate_findings.py` and `validate_review_receipt.py` first and writes nothing if they are rejected.
+- No command replaces an existing file. Exit codes: 0 means done, 2 means an input or usage error.
 
 Admission is a PI-guided workflow. The scripts do not prove semantic equivalence or submission readiness. Macro expansion, alignment after large rewrites, and metric interpretation can require manual inspection. No corpus-wide false-positive or false-negative rate has been measured.
 

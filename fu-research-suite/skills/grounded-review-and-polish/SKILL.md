@@ -105,7 +105,7 @@ These scripts provide deterministic structural/advisory lint. Semantic equivalen
 
 ## Adversarial simulation: Maker is not Checker
 
-For blind reading, [dispatch](../research-orchestrator/references/executor-dispatch.md) a fresh session on a manuscript-only snapshot. Use the [panel guide](./references/panel-pc-rebuttal.md) to adjudicate findings and prepare responses.
+For blind reading, [dispatch](../research-orchestrator/references/executor-dispatch.md) a fresh session on a manuscript-only snapshot. Use the [panel guide](./references/panel-pc-rebuttal.md) to adjudicate findings and prepare responses. To test what a reader can follow at one point, without the later text, run the [first-reading check](./references/first-reading-check.md) when asked.
 
 ## Stop and reopen rules
 
