@@ -24,6 +24,8 @@ The suite re-expresses these ideas in its own words and examples for systems sec
 
 **Fig1-Atlas** (MIT License, Copyright (c) 2026 Fig1 Atlas contributors). [fig1_security_subset.jsonl](./resources/fig1_security_subset.jsonl) is a filtered subset of Fig1-Atlas metadata and annotations. It holds titles, venues, roles, claims, layout descriptions, tags, and arXiv or OpenReview links. It contains no figure images. Figures remain under their original papers' licenses, and the suite uses the metadata to study layout, never to reproduce artwork. The search script works entirely offline and reads no access tokens.
 
+**topconf-paper-figure-gallery** (MIT License, Copyright (c) 2026 Top-Conf Figure Gallery contributors; the license covers the gallery's code only). [figure_gallery_index.jsonl](./resources/figure_gallery_index.jsonl) is built from the gallery's `data/figures.json` at commit `bf42ab854620603a6c92f43aee032efe0f346994` by [build_gallery_index.py](./skills/syssec-paper-guide/scripts/build_gallery_index.py). It holds titles, venues, years, authors, tier and award marks, the gallery's pattern label, figure dimensions, and links to each paper, its PDF source, and the figure's page in the gallery. The converter derives the role, tags, and security flag in each record by rule. The index contains no figure images and no claim, layout, or panel description. Figures remain under the terms of their papers and publishers, as the gallery's `docs/IMAGES_POLICY.md` states. That policy gives a typical license per venue and none per figure, so every index record states its license as `unknown`. The suite uses the metadata to find figures worth studying, never to reproduce artwork.
+
 ## Published methods and public guidance
 
 The pitfall files, checklists, and gates cite and paraphrase these public works. No text was copied from them.
@@ -100,3 +102,33 @@ This license covers the code and the project-written annotations (roles, claims,
 layouts, descriptions) in this repository. Figures, captions and abstracts remain
 the property of their authors and are used under each paper's own license, which
 is recorded in data/papers/<id>/meta.json.
+
+## topconf-paper-figure-gallery upstream notice
+
+Source snapshot: [bf42ab8](https://github.com/qwdwqfwq/topconf-paper-figure-gallery/blob/bf42ab854620603a6c92f43aee032efe0f346994/LICENSE). The notice below pertains to the upstream material.
+
+MIT License
+
+Copyright (c) 2026 Top-Conf Figure Gallery contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+NOTE: This license covers the code (scripts, website, tooling) in this
+repository only. The paper figures under images/ retain the copyright and
+license of their original authors and publishers; see docs/IMAGES_POLICY.md.

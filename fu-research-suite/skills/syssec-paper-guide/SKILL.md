@@ -62,7 +62,7 @@ Load one or two at a time. A defense paper at T1 and T2 needs only the threat-mo
 
 ## Figure 1 exemplar search
 
-[fig1_search.py](./scripts/fig1_search.py) searches 324 ML-venue AI-security and general layout exemplars from ICLR/ICML/NeurIPS 2026. It makes no network calls. Security-flagged records rank first unless `--all` is passed.
+[fig1_search.py](./scripts/fig1_search.py) searches 324 ML-venue AI-security and general layout exemplars from ICLR/ICML/NeurIPS 2026. It makes no network calls. Security-flagged records rank first unless `--all` is passed. `--gallery` adds 3,449 gallery records without layout descriptions; see the reference.
 
 ```bash
 SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"

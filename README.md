@@ -19,7 +19,7 @@ mkdir -p "$HOME/.gemini/config/plugins"
 cp -R fu-research-suite "$HOME/.gemini/config/plugins/"
 ```
 
-For an upgrade, first move the previously installed plugin to a backup directory outside the discovery path, then copy the new one in its place. The local figure/search and validation scripts use Python's standard library. RKA handoffs need a configured RKA Core 3.1 MCP connection. External Codex or Claude calls require access to the selected client.
+For an upgrade, first move the previously installed plugin to a backup directory outside the discovery path, then copy the new one in its place. The local figure/search and validation scripts use Python's standard library. The figure search reads a 324-record index by default, and `fig1_search.py --gallery` adds a metadata-only index of 3,449 figures from [topconf-paper-figure-gallery](https://github.com/qwdwqfwq/topconf-paper-figure-gallery/tree/bf42ab854620603a6c92f43aee032efe0f346994). RKA handoffs need a configured RKA Core 3.1 MCP connection. External Codex or Claude calls require access to the selected client.
 
 ## What is here
 

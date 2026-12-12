@@ -61,6 +61,8 @@ skills/research-orchestrator/scripts/validate_review_receipt.py
 skills/grant-proposal-guide/references/proposal-exchange.md
 skills/grounded-review-and-polish/references/paper-rebuttal-exchange.md
 skills/syssec-paper-guide/references/figure-production.md
+resources/figure_gallery_index.jsonl
+skills/syssec-paper-guide/scripts/build_gallery_index.py
 """.split()
 
 SKILLS = ["research-orchestrator", "syssec-paper-guide",
@@ -68,6 +70,7 @@ SKILLS = ["research-orchestrator", "syssec-paper-guide",
 SCRIPTS = ["skills/grounded-review-and-polish/scripts/preview_revision.py",
            "skills/research-orchestrator/scripts/validate_review_receipt.py",
            "skills/syssec-paper-guide/scripts/fig1_search.py",
+           "skills/syssec-paper-guide/scripts/build_gallery_index.py",
            "skills/grounded-review-and-polish/scripts/verify_prose_fidelity.py",
            "skills/grounded-review-and-polish/scripts/validate_findings.py"]
 
@@ -208,9 +211,10 @@ for s in SCRIPTS:
 
 # 5. fig1_search ---------------------------------------------------------------------
 FIG = ROOT / "skills/syssec-paper-guide/scripts/fig1_search.py"
-src = FIG.read_text() if FIG.is_file() else ""
-check("5a. fig1_search.py imports no network modules",
-      not re.search(r"^\s*(import|from)\s+(urllib|http|socket|requests|ssl)\b", src, re.M))
+for offline in (FIG, FIG.with_name("build_gallery_index.py")):
+    src = offline.read_text() if offline.is_file() else ""
+    check("5a. %s imports no network modules" % offline.name,
+          not re.search(r"^\s*(import|from)\s+(urllib|http|socket|requests|ssl)\b", src, re.M))
 rc, out, err = run([FIG, "--query", "attack", "--top", "5", "--json"])
 try:
     hits = json.loads(out)

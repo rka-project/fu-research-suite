@@ -60,9 +60,9 @@ For the layout card, design brief, data and rendering checks, follow [Figure pro
 
 ```bash
 SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"
-python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" [--role ROLE] [--query TEXT] [--tags t1,t2] [--top N] [--corpus extra.jsonl ...] [--all] [--json]
-python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --show ID [--json]
-python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --list-roles
+python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" [--role ROLE] [--query TEXT] [--tags t1,t2] [--top N] [--gallery] [--corpus extra.jsonl ...] [--all] [--json]
+python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --show ID [--gallery] [--json]
+python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --list-roles [--gallery]
 ```
 
 - `--role` takes one of the eight role names. `--query` matches title, claim, tags, and panel description. `--tags` takes a comma-separated list.
@@ -82,6 +82,28 @@ python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --show neu
 ```
 
 Results are for studying layout, panel count, and how the claim is placed. Do not copy a figure or its visual design. Records describe other papers; cite the paper itself if a layout choice is discussed in text.
+
+## Add the gallery index
+
+`--gallery` adds 3,449 records built from [topconf-paper-figure-gallery](https://github.com/qwdwqfwq/topconf-paper-figure-gallery/tree/bf42ab854620603a6c92f43aee032efe0f346994) metadata. Without the flag the search reads only the installed 324-record index and any `--corpus` files.
+
+Add it when you need breadth. The gallery covers CVPR, ACL and AAAI as well as ICLR, ICML and NeurIPS, from 2023 to 2026. 1,043 records carry a tier mark (`oral` or `spotlight`) and 17 carry an award mark (`best` or `honorable`). Both marks are also tags, so `--tags best` finds the 11 best-paper figures.
+
+```bash
+SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"
+python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --gallery --role pipeline --query "diffusion" --all --top 5
+python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --gallery --tags best --all
+python3 "$SUITE_DIR/skills/syssec-paper-guide/scripts/fig1_search.py" --gallery --show tcfg-iclr2023-03
+```
+
+A gallery ID starts with `tcfg-`. A gallery record differs from the records above in four ways.
+
+- **It has no layout description.** The record holds the title, venue, authors, links, and the figure's width and height. It has the tag `wide` when the figure is at least twice as wide as it is tall, and `tall` when its width is at most 0.8 of its height. It holds no claim, layout, or panel description, and its `annotation` field is `none`. The brief listing marks it `[no layout note]`. Open `links.gallery_image` or the paper to study the figure, and write the layout line of the card yourself.
+- **It has a role only where the gallery's own label lines up.** `gallery_pattern` keeps the gallery's label. `pipeline` maps to `pipeline`, `architecture` and `framework` to `overview-framework`, `conceptual` to `concept`, `comparison` to `prior-vs-ours`, and `results` to `analysis-finding`. The mapping follows the label. Nobody inspected the figure, so check it before you rely on the role. The 1,807 `teaser` and `taxonomy` records have no role, and a `--role` search never returns them. Find them with `--query` or `--tags teaser`.
+- **Its security flag is a keyword rule.** `security` is true when the title contains a word such as attack, adversarial, backdoor, jailbreak, privacy, or robust. 297 records match. `security_basis` is `title-keyword` on every record. The rule misses a security paper with a plain title, and it flags a paper that only mentions robustness.
+- **Its license is unknown.** Every record has `license` set to `unknown`, because the gallery states a typical license per venue and not per figure. Read the paper's own terms before you reuse anything. Use a text layout card and original artwork, as for any figure with unclear rights.
+
+On the same query, a record with a claim and a panel description often scores higher, because the search matches those fields too. 71 titles appear in both indexes. For those papers, use the `iclr26-`, `icml26-` or `neurips26-` record, which has the layout description. `--atlas-root` joins no Atlas metadata to a gallery record.
 
 ## Use a frozen Fig1-Atlas checkout
 
