@@ -26,6 +26,16 @@ The suite re-expresses these ideas in its own words and examples for systems sec
 
 **topconf-paper-figure-gallery** (MIT License, Copyright (c) 2026 Top-Conf Figure Gallery contributors; the license covers the gallery's code only). [figure_gallery_index.jsonl](./resources/figure_gallery_index.jsonl) is built from the gallery's `data/figures.json` at commit `bf42ab854620603a6c92f43aee032efe0f346994` by [build_gallery_index.py](./skills/syssec-paper-guide/scripts/build_gallery_index.py). It holds titles, venues, years, authors, tier and award marks, the gallery's pattern label, figure dimensions, and links to each paper, its PDF source, and the figure's page in the gallery. The converter derives the role, tags, and security flag in each record by rule. The index contains no figure images and no claim, layout, or panel description. Figures remain under the terms of their papers and publishers, as the gallery's `docs/IMAGES_POLICY.md` states. That policy gives a typical license per venue and none per figure, so every index record states its license as `unknown`. The suite uses the metadata to find figures worth studying, never to reproduce artwork.
 
+## Vendored code
+
+**review-academic-writing** (Apache License 2.0; [infinitywings/review-academic-writing](https://github.com/infinitywings/review-academic-writing), by the same author as this suite). The directory [skills/grounded-review-and-polish/vendor/review-academic-writing/](./skills/grounded-review-and-polish/vendor/review-academic-writing/) holds unmodified copies of files from commit `4d55061766c2d9fa0b7884f450f7c5b92f00bfd7`:
+
+- `scripts/review_packets.py`, `scripts/dispatch_reader.py`, and `scripts/masked_reader.py`;
+- the prompt files `assets/prompts/branch.txt`, `challenge.txt`, `fidelity-audit.txt`, `masked.txt`, and `prefix.txt`;
+- `assets/reader-profile.json` and `assets/masked-reader-profile.json`.
+
+`LICENSE` in that directory is the source repository's license text. `VENDOR.json` records the source, the commit, and the SHA-256 of every copied file, and a suite test compares each file with it. The copies stay under Apache-2.0.
+
 ## Published methods and public guidance
 
 The pitfall files, checklists, and gates cite and paraphrase these public works. No text was copied from them.
