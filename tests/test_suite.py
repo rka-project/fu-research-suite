@@ -65,6 +65,7 @@ resources/figure_gallery_index.jsonl
 skills/syssec-paper-guide/scripts/build_gallery_index.py
 skills/grounded-review-and-polish/vendor/review-academic-writing/VENDOR.json
 skills/grounded-review-and-polish/scripts/first_reading.py
+skills/grounded-review-and-polish/references/first-reading-check.md
 """.split()
 
 SKILLS = ["research-orchestrator", "syssec-paper-guide",
