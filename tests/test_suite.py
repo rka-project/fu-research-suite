@@ -31,6 +31,7 @@ resources/pitfalls/arp22_ml_sec.yaml resources/pitfalls/kouwe19_bench.yaml
 resources/pitfalls/grant_antipatterns.yaml
 resources/venues/sp.yaml resources/venues/usenix.yaml resources/venues/ccs.yaml
 resources/venues/ndss.yaml resources/venues/iclr.yaml resources/venues/neurips.yaml
+resources/venues/jae.yaml
 resources/funders/nsf_pappg.yaml resources/funders/nsf_satc.yaml
 resources/funders/nsf_career.yaml resources/funders/darpa.yaml
 skills/research-orchestrator/SKILL.md

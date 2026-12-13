@@ -86,6 +86,29 @@ class ProfileTests(unittest.TestCase):
                     self.assertIn(rule["check_target"], ("manuscript", "portal_only"))
                     self.assertIn(rule["requirement_level"], ("mandatory", "conditional", "encouraged"))
 
+    def test_jae_profile_is_a_journal_profile(self):
+        p = profile("venues", "jae")
+        self.assertTrue(urlparse(p["source_url"]).hostname.endswith("sciencedirect.com"))
+        self.assertEqual(p["verified_cycle"], 2026)
+        self.assertIn("250 words", p["format"]["main_body_pages"])
+        self.assertIn("double anonymized", p["format"]["anonymity"])
+        self.assertTrue(p["ai_use_disclosure"]["applies_when"])
+        for rule in p["required_sections"]:
+            self.assertEqual(rule["applies_to"], ["empirical", "theory"])
+        # The AI declaration is conditional: a paper without it is not failed, a paper with it passes.
+        code, findings = self.scan(r"\section{Results}", "--venue", "jae", "--paper-type", "empirical")
+        self.assertEqual(code, 0)
+        self.assertEqual([f["severity"] for f in findings if f["check"] == "venue-section-missing"], ["MINOR"])
+        self.assertEqual(sum(f["check"] == "portal-reminder" for f in findings), 3)
+        heading = (r"\section*{Declaration of generative AI and AI-assisted technologies "
+                   r"in the manuscript preparation process}")
+        code, findings = self.scan(heading, "--venue", "jae", "--paper-type", "empirical")
+        self.assertEqual(code, 0)
+        self.assertFalse([f for f in findings if f["check"] == "venue-section-missing"])
+        # A security paper type gets none of the journal's rules.
+        code, findings = self.scan(r"\section{Results}", "--venue", "jae", "--paper-type", "system")
+        self.assertEqual([f for f in findings if f["check"] in ("venue-section-missing", "portal-reminder")], [])
+
     def test_approach_for_SaTC_RES_with_TTE_is_distinguishable(self):
         p = profile("funders", "nsf_satc")
         self.assertIn("RES: TTE:", p["program_structure"]["title"])
