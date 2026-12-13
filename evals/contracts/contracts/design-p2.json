@@ -1,0 +1,17 @@
+{
+  "id": "design-p2",
+  "version": 1,
+  "status": "approved",
+  "approved_in": "B-001",
+  "section": "Design",
+  "contract": {
+    "entry_knowledge": "Reader knows that the excess delay is the part of the answer time that the protocol does not explain, and that it is close to zero for a phone at the door.",
+    "reader_question": "Can one measurement of the excess delay be trusted?",
+    "takeaway": "No: Doorstep repeats the exchange eight times in one unlock attempt and keeps the median.",
+    "obligations": [
+      "name the two sources of disturbance",
+      "say why the median and not the average"
+    ],
+    "hand_off": "Reader knows that every decision rests on the median excess delay of eight exchanges."
+  }
+}

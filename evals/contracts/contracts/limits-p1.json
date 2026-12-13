@@ -1,0 +1,16 @@
+{
+  "id": "limits-p1",
+  "version": 1,
+  "status": "approved",
+  "approved_in": "B-001",
+  "section": "Limitations",
+  "contract": {
+    "entry_knowledge": "Reader knows that the cable relay added a median of 2.3 microseconds and that 36 of its 1,200 attempts were let through.",
+    "reader_question": "What does Doorstep not protect against?",
+    "takeaway": "An attacker with a short cable and good analog equipment can stay under the bound, so Doorstep limits the distance of the phone and does not prove that it is at the door.",
+    "obligations": [
+      "tie the limit to the measured cable result"
+    ],
+    "hand_off": "Reader holds a bounded claim: a limit on distance, not proof of presence."
+  }
+}

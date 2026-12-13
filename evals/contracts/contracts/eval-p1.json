@@ -1,0 +1,16 @@
+{
+  "id": "eval-p1",
+  "version": 1,
+  "status": "approved",
+  "approved_in": "B-001",
+  "section": "Evaluation",
+  "contract": {
+    "entry_knowledge": "Reader knows that Doorstep decides each unlock attempt from the median excess delay of eight exchanges.",
+    "reader_question": "On what equipment and against which relays was Doorstep tested?",
+    "takeaway": "Three lock models and six phones; genuine attempts within one meter; relayed attempts from 40 meters through a radio relay and through a cable relay, 1,200 attempts each.",
+    "obligations": [
+      "describe how each relay forwards the messages"
+    ],
+    "hand_off": "Reader can tell the radio relay from the cable relay and knows how many attempts each made."
+  }
+}

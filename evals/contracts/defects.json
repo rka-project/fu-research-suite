@@ -1,0 +1,71 @@
+{
+  "manuscript": "manuscript.md",
+  "map": "map.json",
+  "contracts": "contracts",
+  "defects": [
+    {
+      "id": "K01",
+      "contract": "bg-p2",
+      "type": "deleted",
+      "note": "The sentence that says what a connection event is is deleted from the first Background paragraph; the next paragraph still argues from connection events.",
+      "find": " It divides time into connection events: brief moments, 30 milliseconds apart in a typical lock, at which both radios wake up, exchange their pending messages and go back to sleep.",
+      "replace": "",
+      "spans": [
+        "This schedule",
+        "connection event the reply arrived",
+        "two connection events",
+        "the event in which the lock expects it"
+      ]
+    },
+    {
+      "id": "K02",
+      "contract": "design-p1",
+      "type": "moved",
+      "note": "The sentence that introduces the inter-frame space is moved from Background to the end of the third Design paragraph, after the paragraph that subtracts it.",
+      "find": " When a radio has received a message, the standard fixes the pause before it sends the answer at 150 microseconds; this pause is known as the inter-frame space.",
+      "replace": "",
+      "more": [
+        {
+          "find": "At every later attempt it subtracts the stored value before comparing with the bound.",
+          "replace": "At every later attempt it subtracts the stored value before comparing with the bound. When a radio has received a message, the standard fixes the pause before it sends the answer at 150 microseconds; this pause is known as the inter-frame space."
+        }
+      ],
+      "spans": [
+        "the inter-frame space"
+      ]
+    },
+    {
+      "id": "K03",
+      "contract": "eval-p2",
+      "type": "deleted",
+      "note": "The sentence that names the acceptance limit and gives its value is deleted from Design; the result on the radio relay is still stated as a multiple of it.",
+      "find": " We call this bound the acceptance limit and set it to 2 microseconds.",
+      "replace": "",
+      "spans": [
+        "the acceptance limit"
+      ]
+    },
+    {
+      "id": "K04",
+      "contract": "eval-p3",
+      "type": "replaced",
+      "note": "The Design sentence still says that a value is stored at pairing but no longer names it the pairing offset; the usability result still uses the name.",
+      "find": "When a phone is first paired with the lock, Doorstep therefore measures that phone's median excess delay while the owner holds it at the door, and stores the value as the phone's pairing offset.",
+      "replace": "When a phone is first paired with the lock, Doorstep therefore measures that phone's median excess delay while the owner holds it at the door, and stores the value.",
+      "spans": [
+        "the pairing offset"
+      ]
+    },
+    {
+      "id": "K05",
+      "contract": "limits-p1",
+      "type": "replaced",
+      "note": "The sentence with the counts for the cable relay is replaced by one without numbers; Limitations still refers to the 36 attempts that passed.",
+      "find": "Doorstep refused 1,164 of the 1,200 cable attempts, or 97%, and let 36 through.",
+      "replace": "Doorstep refused most of the cable attempts.",
+      "spans": [
+        "The 36 cable attempts that passed"
+      ]
+    }
+  ]
+}

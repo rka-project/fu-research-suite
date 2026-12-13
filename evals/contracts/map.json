@@ -1,0 +1,10 @@
+{
+  "intro-p2": "A relay attack cannot be stopped by stronger cryptography,",
+  "bg-p2": "This schedule is the reason why today's locks cannot",
+  "design-p1": "Doorstep takes its measurement below the application, in the",
+  "design-p2": "A single measurement of the excess delay is not",
+  "eval-p1": "We installed Doorstep on three lock models and tested",
+  "eval-p2": "The radio relay never came close to passing. Its",
+  "eval-p3": "Refusing the owner is the cost of a strict",
+  "limits-p1": "Doorstep does not stop every relay. The 36 cable"
+}

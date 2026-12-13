@@ -1,0 +1,16 @@
+{
+  "id": "bg-p2",
+  "version": 1,
+  "status": "approved",
+  "approved_in": "B-001",
+  "section": "Background",
+  "contract": {
+    "entry_knowledge": "Reader knows that an unlock attempt is a challenge and a reply, and that Bluetooth Low Energy divides time into connection events, brief moments about 30 milliseconds apart at which both radios exchange their messages.",
+    "reader_question": "Why does a lock not already notice the delay of a relay?",
+    "takeaway": "The lock's application learns only the connection event in which a reply arrived, and a relay's few hundred microseconds do not move the reply to another event.",
+    "obligations": [
+      "give the size of a relay's delay against the spacing of the events"
+    ],
+    "hand_off": "Reader sees that the measurement has to be taken below the application."
+  }
+}

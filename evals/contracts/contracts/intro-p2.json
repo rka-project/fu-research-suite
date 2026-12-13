@@ -1,0 +1,17 @@
+{
+  "id": "intro-p2",
+  "version": 1,
+  "status": "approved",
+  "approved_in": "B-001",
+  "section": "Introduction",
+  "contract": {
+    "entry_knowledge": "Reader knows what a relay attack is: two attackers forward every radio message between the lock and a distant phone, so each believes the other is near.",
+    "reader_question": "If the messages are genuine, what can a lock still notice about a relay?",
+    "takeaway": "A relay cannot avoid adding delay, so the paper asks whether an ordinary lock can measure how long the phone takes to answer.",
+    "obligations": [
+      "say why cryptography does not help",
+      "state the question of the paper"
+    ],
+    "hand_off": "Reader expects a way to measure the answer time with the lock's existing radio."
+  }
+}
