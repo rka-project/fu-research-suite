@@ -28,7 +28,7 @@ The suite re-expresses these ideas in its own words and examples for systems sec
 
 ## Vendored code
 
-**review-academic-writing** (Apache License 2.0; [rka-project/review-academic-writing](https://github.com/rka-project/review-academic-writing), by the same author as this suite). The directory [skills/grounded-review-and-polish/vendor/review-academic-writing/](./skills/grounded-review-and-polish/vendor/review-academic-writing/) holds unmodified copies of files from commit `5748053382acb339d851ff401c10497d46569a6b`:
+**review-academic-writing** (Apache License 2.0; [rka-project/review-academic-writing](https://github.com/rka-project/review-academic-writing), by the same author as this suite). The directory [skills/grounded-review-and-polish/vendor/review-academic-writing/](./skills/grounded-review-and-polish/vendor/review-academic-writing/) holds unmodified copies of files from commit `91526300949edb6ed824d5182eacc37b76660dda`, which is its version 0.22.0:
 
 - `scripts/review_packets.py`, `scripts/dispatch_reader.py`, and `scripts/masked_reader.py`;
 - the prompt files `assets/prompts/branch.txt`, `challenge.txt`, `fidelity-audit.txt`, `masked.txt`, and `prefix.txt`;

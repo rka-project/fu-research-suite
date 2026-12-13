@@ -1,7 +1,7 @@
 {
   "name": "fu-research-suite",
   "displayName": "Fu Research & Authoring Suite",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": "Chenglong Fu Lab (UNC Charlotte)",
   "description": "RKA research coordination, evidence-checked paper and proposal writing, and editable scientific figures with Codex and Claude Code.",
   "logo": "assets/logo.svg",
