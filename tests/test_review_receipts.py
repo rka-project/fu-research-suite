@@ -106,6 +106,23 @@ class ReviewReceiptTests(unittest.TestCase):
                 self.assertFalse(self.cli(receipt(first_pass=exposure), "--require-independent",
                                           code=1)["independent_check"])
 
+    def test_an_unreported_model_on_a_single_family_tool_is_a_separate_lower_grade(self):
+        codex = receipt(requested_tool="codex", actual_tool="codex", requested_model="gpt-6.3-astra",
+                        actual_model="unknown", maker_family="claude", reviewer_family="unknown")
+        strict = self.cli(codex, "--require-independent", code=1)
+        self.assertEqual((strict["independent_check"], strict["independence"]), (False, "unconfirmed"))
+        self.assertIn("--allow-unconfirmed-model", strict["gate_errors"][0])
+        allowed = self.cli(codex, "--require-independent", "--allow-unconfirmed-model")
+        self.assertEqual((allowed["independent_check"], allowed["independence"], allowed["accepted"]),
+                         (False, "unconfirmed", True))
+        self.assertEqual(self.cli(receipt(), "--require-independent")["independence"], "confirmed")
+        for change in (dict(maker_family="gpt"), dict(requested_model=None), dict(requested_model="claude-opus-5-5"),
+                       dict(requested_tool="http_chat_completions", actual_tool="http_chat_completions"),
+                       dict(first_pass="shared"), dict(reviewer_family="gpt"), dict(requested_tool="claude_code")):
+            with self.subTest(change=change):
+                out = self.cli(dict(codex, **change), "--require-independent", "--allow-unconfirmed-model", code=1)
+                self.assertEqual(out["independence"], "none")
+
     def test_report_observed_model_change_without_counting_unknown_model(self):
         out = self.cli(receipt(actual_model="claude-sonnet-4-6"), "--require-independent")
         self.assertEqual(out["route"], "model_differs_from_request")

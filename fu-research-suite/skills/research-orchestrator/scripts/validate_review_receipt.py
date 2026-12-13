@@ -19,6 +19,9 @@ FAMILY_PREFIXES = {
     "gemini": ("gemini",),
 }
 KNOWN_FAMILIES = set(FAMILY_PREFIXES)
+# Tools whose stock backend serves one model family. Only for these can a pinned request
+# stand in, at the lower "unconfirmed" grade, for a model the runtime did not report.
+SINGLE_FAMILY_TOOLS = {"codex": "gpt", "claude_code": "claude"}
 RENDER_LOCATOR_RE = re.compile(
     r"(?:\.(?:png|jpe?g|webp|pdf)\b|sha256:|page\s+\d|\bp\.\s*\d|\bpanel\b|\bf\d+-r\d+\b)",
     re.IGNORECASE,
@@ -112,18 +115,25 @@ def check(r, schema, args):
         errors = check_semantics(r)
     answer = {"valid": not errors, "errors": errors, "route": None, "run_status": None, "verdict": None,
               "target_matches": None, "revision_matches": None, "role_matches": None,
-              "independent_check": False, "accepted": False, "gate_errors": []}
+              "independent_check": False, "independence": "none", "accepted": False, "gate_errors": []}
     if errors:
         return answer
 
     answer.update(route=review_route(r), run_status=r["run_status"], verdict=r["verdict"])
+    base = (r["run_status"] == "completed" and r["verdict"] in DECISIVE and
+            r["first_pass"] == "isolated" and known(r["actual_tool"]) and r["maker_family"] in KNOWN_FAMILIES)
     answer["independent_check"] = (
-        r["run_status"] == "completed" and r["verdict"] in DECISIVE and
-        r["first_pass"] == "isolated" and known(r["actual_tool"]) and known(r["actual_model"]) and
-        r["maker_family"] in KNOWN_FAMILIES and r["reviewer_family"] in KNOWN_FAMILIES and
+        base and known(r["actual_model"]) and r["reviewer_family"] in KNOWN_FAMILIES and
         r["maker_family"] != r["reviewer_family"] and
         (not known(r.get("maker_model")) or r["maker_model"].strip().casefold() != r["actual_model"].strip().casefold())
     )
+    tool_family = SINGLE_FAMILY_TOOLS.get(r["actual_tool"])
+    unconfirmed = (
+        base and not answer["independent_check"] and answer["route"] == "model_unobserved" and
+        r["reviewer_family"] == "unknown" and tool_family is not None and
+        observed_family(r["requested_model"]) == tool_family and tool_family != r["maker_family"]
+    )
+    answer["independence"] = "confirmed" if answer["independent_check"] else "unconfirmed" if unconfirmed else "none"
     for expected, field, flag in [(args.target, "target", "target_matches"),
                                   (args.input_revision, "input_revision", "revision_matches"),
                                   (args.role, "role", "role_matches")]:
@@ -131,8 +141,12 @@ def check(r, schema, args):
             answer[flag] = expected == r[field]
             if not answer[flag]:
                 answer["gate_errors"].append(f"{field} mismatch")
-    if args.require_independent and not answer["independent_check"]:
-        answer["gate_errors"].append("no completed, evidenced, isolated cross-family check")
+    passes = {"confirmed", "unconfirmed"} if getattr(args, "allow_unconfirmed_model", False) else {"confirmed"}
+    if args.require_independent and answer["independence"] not in passes:
+        answer["gate_errors"].append(
+            "cross-family check rests on a requested model the runtime did not report; "
+            "pass --allow-unconfirmed-model to accept it at that grade"
+            if answer["independence"] == "unconfirmed" else "no completed, evidenced, isolated cross-family check")
     if args.require_supported and r["verdict"] != "supported":
         answer["gate_errors"].append("target lacks an unqualified supported verdict")
     answer["accepted"] = not answer["gate_errors"]
@@ -146,6 +160,8 @@ def main(argv=None):
     parser.add_argument("--input-revision", help="exact version or digest of the complete frozen input")
     parser.add_argument("--role", help="require the named role for this review")
     parser.add_argument("--require-independent", action="store_true", help="require a recorded independent evidence check")
+    parser.add_argument("--allow-unconfirmed-model", action="store_true",
+                        help="with --require-independent, also accept a single-family tool whose pinned model the runtime did not report")
     parser.add_argument("--require-supported", action="store_true", help="require an unqualified supported verdict")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -159,7 +175,8 @@ def main(argv=None):
     if args.json:
         print(json.dumps(answer, ensure_ascii=False))
     elif answer["accepted"]:
-        print(f"Valid receipt: {answer['run_status']}, verdict={answer['verdict']}, route={answer['route']}")
+        print(f"Valid receipt: {answer['run_status']}, verdict={answer['verdict']}, route={answer['route']}, "
+              f"independence={answer['independence']}")
     else:
         for message in answer["errors"] + answer["gate_errors"]:
             print(message, file=sys.stderr)
