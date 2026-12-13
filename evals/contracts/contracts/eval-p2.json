@@ -1,0 +1,16 @@
+{
+  "id": "eval-p2",
+  "version": 1,
+  "status": "approved",
+  "approved_in": "B-001",
+  "section": "Evaluation",
+  "contract": {
+    "entry_knowledge": "Reader knows that Doorstep opens the door only if the median excess delay stays under the acceptance limit of 2 microseconds, and that the radio relay receives each message with one radio and sends it again with a second.",
+    "reader_question": "Did the radio relay get past Doorstep?",
+    "takeaway": "No: its median excess delay was at least 380 microseconds, about two hundred times the acceptance limit, and all 1,200 attempts were refused.",
+    "obligations": [
+      "give the measured delay against the limit"
+    ],
+    "hand_off": "Reader expects the cable relay to be the harder case."
+  }
+}

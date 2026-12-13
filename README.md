@@ -28,6 +28,7 @@ For an upgrade, first move the previously installed plugin to a backup directory
 | [fu-research-suite/](fu-research-suite/) | Installable plugin, four skills, shared rules, validators and references |
 | [tests/](tests/) | Offline compatibility and behavioral regressions for the shipped files |
 | [integration/sparse_handoff.py](integration/sparse_handoff.py) | Optional RKA Core integration rehearsal using a disposable database and separate deterministic worker processes |
+| [evals/](evals/) | Planted-defect sets for the page check and the contract reading check, with the harness that runs and scores them; results stay local |
 
 Run `python3 tests/test_suite.py` from the repository root. To run the optional integration rehearsal, use the interpreter of an installed RKA Core 3.1.0 environment: `python -B integration/sparse_handoff.py`. It uses the real Core MCP handlers and SQLite in a temporary project and disables network access.
 

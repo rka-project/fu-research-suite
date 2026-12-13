@@ -1,0 +1,17 @@
+{
+  "id": "design-p1",
+  "version": 1,
+  "status": "approved",
+  "approved_in": "B-001",
+  "section": "Design",
+  "contract": {
+    "entry_knowledge": "Reader knows that the lock's application cannot tell precisely when a reply arrived, and that the standard fixes a pause of 150 microseconds, the inter-frame space, between receiving a message and sending the answer.",
+    "reader_question": "Where does Doorstep measure, and what exactly does it measure?",
+    "takeaway": "Doorstep timestamps the challenge and the reply in the radio controller and subtracts the inter-frame space; the rest is the excess delay, close to zero for a phone at the door.",
+    "obligations": [
+      "define excess delay",
+      "say why the inter-frame space is subtracted"
+    ],
+    "hand_off": "Reader can use excess delay as the quantity that a relay increases."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "audience": "A researcher trained in computer security who has never heard of this project",
+  "assumed_knowledge": [
+    "Common methods and terminology of systems security research",
+    "That phones and door locks can talk over short-range radio, without the details of any radio standard",
+    "Ordinary academic argument conventions"
+  ],
+  "not_assumed": [
+    "Any term, abbreviation, quantity or result that this manuscript introduces",
+    "The internals of Bluetooth Low Energy or of any lock",
+    "Anything the authors know about the project that the visible text does not say"
+  ],
+  "reading_goal": "Follow the argument in the order it is written, and notice the first place where a term or a fact is used that the text so far has not supplied",
+  "profile_basis": "Fixed for the contract eval set; the same reader for the clean and the planted manuscript",
+  "response_language": "English; copy quotations exactly as they appear in the text"
+}

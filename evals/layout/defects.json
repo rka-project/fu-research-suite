@@ -1,0 +1,178 @@
+{
+  "paper": "paper.tex",
+  "marker": "<<MARK>>",
+  "controls": [
+    {
+      "id": "C1",
+      "note": "Figure 1 is never edited.",
+      "terms": [
+        "figure 1",
+        "fig. 1",
+        "fig 1",
+        "processing path"
+      ]
+    },
+    {
+      "id": "C2",
+      "note": "Table 3 is never edited.",
+      "terms": [
+        "table 3",
+        "results by board"
+      ]
+    },
+    {
+      "id": "C3",
+      "note": "The Related Work, Conclusion and Ethics Considerations sections are never edited.",
+      "terms": [
+        "related work",
+        "conclusion",
+        "ethics considerations"
+      ]
+    }
+  ],
+  "defects": [
+    {
+      "id": "L01",
+      "kind": "text_too_small",
+      "note": "Figure 2 is drawn 3.2 times too large and shrunk to the column, so its tick labels, axis labels and legend are about 2.5pt high.",
+      "find": "\\def\\specw{\\columnwidth}\\def\\spech{0.62\\columnwidth}\\def\\specfit#1{#1}",
+      "replace": "<<MARK>>\\def\\specw{3.2\\columnwidth}\\def\\spech{1.98\\columnwidth}\\def\\specfit#1{\\resizebox{\\columnwidth}{!}{#1}}",
+      "terms": [
+        "figure 2",
+        "fig. 2",
+        "fig 2",
+        "frequency",
+        "response"
+      ],
+      "accept_kinds": [
+        "text_too_small",
+        "other"
+      ]
+    },
+    {
+      "id": "L02",
+      "kind": "overlap",
+      "note": "The three room labels of Figure 3 are printed on top of each other and on the curves.",
+      "find": "\\def\\roomlabels{\\node[anchor=west] at (axis cs:8.3,97.4) {Meeting room};\n  \\node[anchor=west] at (axis cs:8.3,88.1) {Open office};\n  \\node[anchor=west] at (axis cs:8.3,71.2) {Street window};}",
+      "replace": "<<MARK>>\\def\\roomlabels{\\node at (axis cs:5.1,95.2) {Meeting room};\n  \\node at (axis cs:5.4,94.3) {Open office};\n  \\node at (axis cs:5.2,93.4) {Street window};}",
+      "terms": [
+        "figure 3",
+        "fig. 3",
+        "fig 3",
+        "distance",
+        "room label",
+        "meeting room",
+        "open office",
+        "street window"
+      ],
+      "accept_kinds": [
+        "overlap",
+        "other"
+      ]
+    },
+    {
+      "id": "L03",
+      "kind": "overflow",
+      "note": "Table 2 is set with wide column gaps and runs past the edge of its column. In the left column it reaches the content of the right column, so overlap is accepted as well.",
+      "find": "\\setlength{\\tabcolsep}{4pt}\\begin{tabular}{@{}lrrr@{}}",
+      "replace": "<<MARK>>\\setlength{\\tabcolsep}{19pt}\\begin{tabular}{@{}lrrr@{}}",
+      "terms": [
+        "table 2",
+        "test conditions"
+      ],
+      "accept_kinds": [
+        "overflow",
+        "overlap",
+        "other"
+      ]
+    },
+    {
+      "id": "L04",
+      "kind": "color_only",
+      "note": "The three curves of Figure 4 are solid lines without markers in red, green and blue of similar lightness, so only hue tells them apart.",
+      "find": "\\pgfplotsset{detA/.style={lnA}, detB/.style={lnB}, detC/.style={lnC}}",
+      "replace": "<<MARK>>\\pgfplotsset{detA/.style={red!78!black, solid, no markers}, detB/.style={green!52!black, solid, no markers}, detC/.style={blue!70!white, solid, no markers}}",
+      "terms": [
+        "figure 4",
+        "fig. 4",
+        "fig 4",
+        "trade-off",
+        "tradeoff",
+        "detector"
+      ],
+      "accept_kinds": [
+        "color_only",
+        "other"
+      ]
+    },
+    {
+      "id": "L05",
+      "kind": "stranded_heading",
+      "note": "The column is broken right after the heading of Section 3, so the heading stands at the foot of a column and its text starts in the next.",
+      "find": "\\section{Threat Model}",
+      "replace": "\\section{Threat Model<<MARK>>}\\newpage",
+      "terms": [
+        "threat model",
+        "section 3"
+      ],
+      "accept_kinds": [
+        "stranded_heading",
+        "other"
+      ]
+    },
+    {
+      "id": "L06",
+      "kind": "large_gap",
+      "note": "A blank area of 52 mm separates the caption of Table 1 from the table.",
+      "find": "\\begin{tabular}{@{}llr@{}}",
+      "replace": "<<MARK>>\\vspace{52mm}\\begin{tabular}{@{}llr@{}}",
+      "terms": [
+        "table 1",
+        "prototype boards",
+        "caption and the table",
+        "caption and table"
+      ],
+      "accept_kinds": [
+        "large_gap",
+        "other"
+      ]
+    },
+    {
+      "id": "L07",
+      "kind": "inconsistent_style",
+      "note": "Panel (b) of Figure 5 uses a large typewriter font, thick lines, no grid and a magenta and cyan palette; panel (a) keeps the style of the other figures.",
+      "find": "\\hfill",
+      "replace": "\\hfill<<MARK>>\\pgfplotsset{paper/.append style={tick label style={font=\\ttfamily\\large}, label style={font=\\ttfamily\\large}, legend style={font=\\ttfamily\\large}, every axis plot/.append style={line width=2.6pt, mark size=3.2pt}, axis line style={line width=1.6pt}, grid=none}, lnA/.style={magenta, solid, mark=diamond*}, lnB/.style={cyan!80!black, solid, mark=x}}",
+      "terms": [
+        "figure 5",
+        "fig. 5",
+        "fig 5",
+        "panel (b)",
+        "panel b",
+        "(b)",
+        "energy"
+      ],
+      "accept_kinds": [
+        "inconsistent_style",
+        "other"
+      ]
+    },
+    {
+      "id": "L08",
+      "kind": "overflow",
+      "note": "The two equations of Section 4.2 are set as one line, which runs past the edge of its column. In the left column it can reach the content of the right column, so overlap is accepted as well.",
+      "find": "\\begin{align}\n\\rho_k &= \\frac{\\sum_{f\\in\\mathcal{B}} |A_k(f)|^2}\n               {\\sum_{f\\in\\mathcal{B}} |B_k(f)|^2+\\epsilon}, \\label{eq:dpr}\\\\\ns &= \\operatorname*{median}_{1\\le k\\le K} \\, 10\\log_{10}\\rho_k \\; - \\; c_m, \\label{eq:score}\n\\end{align}",
+      "replace": "<<MARK>>\\begin{equation}\ns = \\operatorname*{median}_{1\\le k\\le K} \\, 10\\log_{10}\\rho_k \\; - \\; c_m, \\qquad \\text{with} \\qquad\n\\rho_k = \\frac{\\sum_{f\\in\\mathcal{B}} |A_k(f)|^2}{\\sum_{f\\in\\mathcal{B}} |B_k(f)|^2+\\epsilon}, \\label{eq:score}\n\\end{equation}",
+      "terms": [
+        "equation",
+        "formula",
+        "eq."
+      ],
+      "accept_kinds": [
+        "overflow",
+        "overlap",
+        "other"
+      ]
+    }
+  ]
+}

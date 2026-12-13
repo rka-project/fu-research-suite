@@ -1,0 +1,16 @@
+{
+  "id": "eval-p3",
+  "version": 1,
+  "status": "approved",
+  "approved_in": "B-001",
+  "section": "Evaluation",
+  "contract": {
+    "entry_knowledge": "Reader knows that at pairing Doorstep stores each phone's own median excess delay as its pairing offset and subtracts it at every later attempt.",
+    "reader_question": "How often does Doorstep refuse the owner?",
+    "takeaway": "In 9 of 3,600 genuine attempts, or 0.25%; without the pairing offset it would have been 212.",
+    "obligations": [
+      "give the count with and without the correction"
+    ],
+    "hand_off": "Reader knows the usability cost and what keeps it low."
+  }
+}
