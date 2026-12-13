@@ -1,0 +1,442 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.15}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\emergencystretch=1.5em
+\raggedbottom
+
+% Invented teaching text for the layout eval set. The system, the numbers and the results do not exist.
+
+\pgfplotsset{
+  paper/.style={
+    width=\columnwidth, height=0.62\columnwidth,
+    tick label style={font=\footnotesize}, label style={font=\footnotesize},
+    legend style={font=\footnotesize, draw=none, fill=white, fill opacity=0.85, text opacity=1},
+    legend cell align=left,
+    every axis plot/.append style={line width=0.8pt, mark size=1.6pt},
+    axis line style={line width=0.4pt}, grid=major, grid style={gray!25}},
+  lnA/.style={black, solid, mark=*},
+  lnB/.style={blue!65!black, dashed, mark=square*, mark options={solid}},
+  lnC/.style={orange!85!black, dashdotted, mark=triangle*, mark options={solid}}}
+
+\title{A Two-Capsule Guard Against Acoustic Injection\\on MEMS Microphones}
+\author{Anonymous Authors}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Voice assistants act on commands that no person in the room has spoken. An
+attacker can drive a MEMS microphone with ultrasound near the mechanical
+resonance of its diaphragm, and the capsule turns the modulated carrier into
+a signal that the speech recognizer accepts as a command. We present
+PairGuard, a hardware and firmware defense that adds a second capsule whose
+sound port is covered by a thin membrane. Speech reaches both capsules, but
+energy near the resonance reaches only the open one. PairGuard compares the
+two and discards a wake word when the difference is too large. On four
+prototype boards it rejects 99.1\% of 5,400 injected commands sent from up to
+four meters, rejects 0.4\% of 3,600 spoken commands, and adds 11~ms to the
+wake-word decision.
+\end{abstract}
+
+\section{Introduction}
+
+A smart speaker listens for a wake word and then sends the following
+audio to a speech recognizer. The design assumes that the audio the
+microphone delivers is the sound that a person in the room could hear. That
+assumption fails for the small capacitive microphones, known as MEMS
+capsules, that almost every such device uses. The diaphragm of a capsule has
+a mechanical resonance above the range of human hearing. An attacker who
+plays an amplitude-modulated tone near that resonance makes the diaphragm
+move far enough to leave its linear range, and the capsule itself recovers
+the modulating signal. The recognizer then receives a clear command that no
+one in the room heard. We call this acoustic injection.
+
+Defenses proposed so far work on the audio after it has left the capsule.
+Some look for traces of the carrier in the recorded spectrum, and others
+train a classifier to tell recovered commands from spoken ones. Both depend
+on artifacts that an attacker can reduce by shaping the transmitted signal,
+and both must be tuned again for every new capsule model.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, line width=0.6pt, >={Stealth[length=4pt]},
+  box/.style={draw, rounded corners=1.5pt, minimum height=6.5mm, align=center, inner sep=2pt}]
+\node[box, minimum width=18mm] (a) {Capsule A\\open port};
+\node[box, minimum width=18mm, below=4mm of a] (b) {Capsule B\\covered port};
+\node[box, minimum width=12mm, right=4mm of a] (ea) {Band\\energy};
+\node[box, minimum width=12mm, right=4mm of b] (eb) {Band\\energy};
+\node[box, minimum width=15mm] (r) at ($(ea.east)!0.5!(eb.east)+(13mm,0)$) {Ratio and\\median};
+\node[box, minimum width=15mm, right=4mm of r] (d) {Accept or\\discard};
+\draw[->] (a) -- (ea);
+\draw[->] (b) -- (eb);
+\draw[->] (ea.east) -- ++(2.5mm,0) |- ([yshift=1.5mm]r.west);
+\draw[->] (eb.east) -- ++(2.5mm,0) |- ([yshift=-1.5mm]r.west);
+\draw[->] (r) -- (d);
+\end{tikzpicture}
+\caption{PairGuard's processing path. Both capsules feed the same band
+filter; only the ratio of the two band energies reaches the decision.}
+\label{fig:path}
+\end{figure}
+
+This paper takes a different position: the injected signal should be
+recognized by where its energy sits before the capsule has folded it into
+the speech band. PairGuard places a second capsule next to the first and
+covers its sound port with a membrane that passes speech and blocks
+ultrasound. A spoken command moves both diaphragms alike. An injected
+command moves only the open one at the resonance. Figure~\ref{fig:path}
+shows the processing path, which needs one band filter per capsule and a
+comparison.
+
+We make three contributions. First, we measure how a port membrane changes
+the response of three capsule models near their resonance
+(Section~\ref{sec:background}). Second, we design a decision rule that needs
+one calibrated constant per device model (Section~\ref{sec:design}). Third,
+we build four prototype boards and test them against 5,400 injected and
+3,600 spoken commands in three rooms (Section~\ref{sec:eval}).
+
+\section{Background}
+\label{sec:background}
+
+\subsection{Capsules and their resonance}
+
+A MEMS capsule is a perforated back plate and a thin diaphragm inside a
+metal can, with a sound port drilled through the can or the circuit board.
+Sound pressure bends the diaphragm, and the change in capacitance against
+the back plate becomes the output voltage. The response is flat across the
+speech band and rises to a peak at the resonance of the diaphragm and the
+air in the port. For the three capsule models we study, which we label M1
+to M3, the peak lies between 24 and 31~kHz and stands 14 to 19~dB above
+the speech-band level.
+
+\subsection{Injection path}
+
+An attacker modulates a spoken command onto a carrier at or near the peak
+and plays it through an ultrasonic transducer aimed at the device. At the
+peak a moderate sound pressure is enough to push the diaphragm into the
+region where its displacement is no longer proportional to pressure. The
+squared term of that response contains the modulating command, shifted
+back into the speech band. Nothing after the capsule can remove it, because
+at that point it is ordinary audio. The transducers needed are sold as
+parking sensors and cost little, and an array of them reaches across a
+large room. The owner hears at most a faint click when the carrier is
+switched on.
+
+Two properties of this path matter for the defense. The carrier must be
+close to the peak, since a carrier 5~kHz away needs about ten times the
+sound pressure for the same recovered level. And the carrier must reach the
+diaphragm through the air in the port, so anything that keeps ultrasound
+out of the port keeps the capsule linear. Both properties hold for all
+three capsule models that we measured, and neither depends on the command.
+
+\section{Threat Model}
+
+The attacker wants the device to act on a command of the attacker's choice
+while the owner hears nothing. The attacker knows the device model, the
+capsule model and our design, and can place a transducer anywhere outside a
+radius of 0.5~m from the device, in line of sight. The attacker cannot open
+the device, touch it, or change its firmware. An attacker who can speak
+aloud in the room, or replay recorded speech through an ordinary
+loudspeaker, is outside our scope; those attacks are audible and need
+speaker verification, not a property of the capsule.
+
+\section{Design}
+\label{sec:design}
+
+\subsection{A covered second capsule}
+
+PairGuard adds capsule~B, of the same model as the existing capsule~A, 6~mm
+away on the same board. The port of capsule~B is covered with a
+0.1~mm polymer membrane of the kind used to make ports splash-proof. The
+membrane and the air behind it form an acoustic low-pass filter. Speech
+passes with a loss of 1 to 2~dB. Above 18~kHz the loss grows quickly, and
+near the peak of capsule~A it exceeds 30~dB for all three models.
+Figure~\ref{fig:spectrum} shows the two responses for model M2.
+
+\begin{figure}[t]
+\centering
+\def\specw{\columnwidth}\def\spech{0.62\columnwidth}\def\specfit#1{#1}
+\specfit{\begin{tikzpicture}
+\begin{axis}[paper, width=\specw, height=\spech,
+  xlabel={Frequency (kHz)}, ylabel={Response (dB re 1~kHz)},
+  xmin=0, xmax=40, ymin=-45, ymax=25, legend pos=south west]
+\addplot[lnA] coordinates {(1,0) (5,0.2) (10,0.8) (15,2.1) (20,5.6) (24,11.5) (27,17.2) (29,12.0) (32,4.1) (36,-2.5) (40,-7.0)};
+\addplot[lnB] coordinates {(1,-1.2) (5,-1.4) (10,-2.3) (15,-5.2) (20,-12.8) (24,-18.9) (27,-15.6) (29,-22.4) (32,-30.2) (36,-36.8) (40,-41.5)};
+\legend{Capsule A (open port), Capsule B (covered port)}
+\end{axis}
+\end{tikzpicture}}
+\caption{Measured response of the two capsules of model M2. Near the
+27~kHz peak the covered capsule receives 33~dB less.}
+\label{fig:spectrum}
+\end{figure}
+
+\subsection{Differential pressure ratio}
+
+Let $A_k(f)$ and $B_k(f)$ be the short-time spectra of the two capsules
+in frame~$k$, and let $\mathcal{B}$ be a band of 6~kHz centered on the
+resonance of the capsule model. PairGuard computes, for each 8~ms frame,
+the differential pressure ratio
+\begin{align}
+\rho_k &= \frac{\sum_{f\in\mathcal{B}} |A_k(f)|^2}
+               {\sum_{f\in\mathcal{B}} |B_k(f)|^2+\epsilon}, \label{eq:dpr}\\
+s &= \operatorname*{median}_{1\le k\le K} \, 10\log_{10}\rho_k \; - \; c_m, \label{eq:score}
+\end{align}
+where $\epsilon$ keeps the ratio finite in silence, $K$ is the number of
+frames in the wake-word window, and $c_m$ is a constant for the device
+model. For speech, both sums hold only the small amount of energy
+that voices and room noise carry above 20~kHz, attenuated in capsule~B by
+the membrane, so $10\log_{10}\rho_k$ stays near the membrane loss. For an
+injected command the numerator holds the carrier and the ratio rises by
+tens of decibels.
+
+\subsection{Decision rule}
+
+PairGuard discards the wake word when the score~$s$ of
+Equation~\ref{eq:score} exceeds a limit of 9~dB. We use the median over the
+window, not the mean, because a door slam or a jingling key ring
+produces a few frames of strong ultrasound that would dominate a mean. The
+limit is the same for every device; the differences between capsule models
+are absorbed by $c_m$.
+
+\subsection{Calibration}
+
+The constant $c_m$ is the median of $10\log_{10}\rho_k$ over ten minutes of
+recorded speech, measured once per device model at the factory. It
+captures the membrane loss and the gain mismatch between the two
+capsules. We found that $c_m$ differs by less than 1.5~dB between boards
+of one model, so no per-unit step is needed.
+
+\section{Implementation}
+
+We built four prototype boards, one for each of the capsule models and a
+second board for M2 with the capsules 12~mm apart. Table~\ref{tab:boards}
+lists them. Each board carries a microcontroller that samples both capsules
+at 96~kHz, computes the two band energies with a fourth-order filter,
+and raises a line that the wake-word engine reads before it accepts a
+detection. The firmware is 410 lines of C and uses 3.1~kB of memory.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Prototype boards. The peak is the measured resonance of capsule~A.}
+\label{tab:boards}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Board & Capsule model & Peak (kHz) \\
+\midrule
+P1 & M1 & 24.3 \\
+P2 & M2 & 27.1 \\
+P3 & M2, 12~mm spacing & 27.0 \\
+P4 & M3 & 30.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Setup}
+
+We tested the boards in three rooms: a quiet meeting room, an open office
+during working hours, and a room with a window open to a busy street.
+Table~\ref{tab:conditions} gives the background level and the number of
+commands in each. Injected commands came from a 25-element transducer array
+driven at the peak of the board under test, at distances from 0.5 to 8~m.
+Spoken commands came from twelve volunteers who each read 300 commands,
+100 in each room.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Test conditions. Levels are A-weighted averages over a session.}
+\label{tab:conditions}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrr@{}}
+\toprule
+Room & Level (dBA) & Injected & Spoken \\
+\midrule
+Meeting room & 34 & 1,800 & 1,200 \\
+Open office & 52 & 1,800 & 1,200 \\
+Street window & 61 & 1,800 & 1,200 \\
+\midrule
+Total & & 5,400 & 3,600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Detection}
+
+Figure~\ref{fig:distance} shows the share of injected commands that
+PairGuard discarded, by distance and room. Within 4~m it discarded 99.1\%
+of the commands across all rooms. The rate falls with distance in the
+noisy rooms, because the carrier weakens while broadband noise above
+20~kHz, which reaches both capsules, does not. At 8~m in the street room
+the rate is 71.2\%. At that distance, however, only 6\% of the injected
+commands were recognized by the wake-word engine at all, so the share of
+commands that both passed PairGuard and were acted upon stays below 2\%
+at every distance.
+
+\begin{figure}[t]
+\centering
+\def\roomlabels{\node[anchor=west] at (axis cs:8.3,97.4) {Meeting room};
+  \node[anchor=west] at (axis cs:8.3,88.1) {Open office};
+  \node[anchor=west] at (axis cs:8.3,71.2) {Street window};}
+\begin{tikzpicture}[font=\footnotesize]
+\begin{axis}[paper, xlabel={Distance of the transducer (m)}, ylabel={Discarded (\%)},
+  xmin=0, xmax=13.4, ymin=65, ymax=102, xtick={0,2,4,6,8}]
+\addplot[lnA] coordinates {(0.5,100) (1,100) (2,99.8) (4,99.6) (6,98.7) (8,97.4)};
+\addplot[lnB] coordinates {(0.5,99.9) (1,99.7) (2,99.3) (4,98.9) (6,94.2) (8,88.1)};
+\addplot[lnC] coordinates {(0.5,99.6) (1,99.4) (2,99.0) (4,98.8) (6,84.9) (8,71.2)};
+\roomlabels
+\end{axis}
+\end{tikzpicture}
+\caption{Injected commands discarded, by distance and room, summed over
+the four boards.}
+\label{fig:distance}
+\end{figure}
+
+Of the 3,600 spoken commands, PairGuard discarded 14, or 0.4\%. Eleven of
+the 14 were recorded while a volunteer shook a bunch of keys on request,
+which we included as a hard case.
+
+\subsection{Audio-only detectors}
+
+We compared PairGuard with two detectors that use only capsule~A: a
+spectral detector that looks for energy above 16~kHz in the recording, and
+a classifier trained on the low-frequency traces that recovered commands
+carry. Figure~\ref{fig:tradeoff} plots, for each detector, the share of
+spoken commands discarded against the share of injected commands accepted
+as its limit is varied. At 0.5\% of spoken commands discarded, PairGuard
+accepts 0.8\% of injected commands, the classifier 6.9\% and the spectral
+detector 15.5\%.
+
+\begin{figure}[t]
+\centering
+\pgfplotsset{detA/.style={lnA}, detB/.style={lnB}, detC/.style={lnC}}
+\begin{tikzpicture}
+\begin{axis}[paper, xlabel={Spoken commands discarded (\%)}, ylabel={Injected accepted (\%)},
+  xmin=0, xmax=5, ymin=0, ymax=30, legend pos=north east]
+\addplot[detA] coordinates {(0.1,3.9) (0.25,1.8) (0.5,0.8) (1,0.5) (2,0.3) (3,0.2) (4.5,0.1)};
+\addplot[detB] coordinates {(0.1,21.5) (0.25,12.0) (0.5,6.9) (1,4.2) (2,2.6) (3,1.9) (4.5,1.2)};
+\addplot[detC] coordinates {(0.1,28.4) (0.25,21.0) (0.5,15.5) (1,7.5) (2,2.1) (3,1.2) (4.5,0.7)};
+\legend{PairGuard, Trace classifier, Spectral detector}
+\end{axis}
+\end{tikzpicture}
+\caption{Trade-off between discarding speech and accepting injection for
+three detectors, on the commands of Table~\ref{tab:conditions}.}
+\label{fig:tradeoff}
+\end{figure}
+
+The two audio-only detectors cross near 2\% because the spectral detector
+is the better of the two once it may discard much speech. PairGuard
+is below both across the range.
+
+\subsection{Cost}
+
+PairGuard must decide before the wake-word engine reports a detection.
+Figure~\ref{fig:cost} shows the delay it adds and the energy it draws.
+The median added delay is 11~ms and the 99th percentile is 19~ms on
+every board, against a wake-word window of about 700~ms. The added
+energy per day, at 40 wake words and with the second capsule always
+on, is between 2.6 and 3.4~mWh, about 3\% of what the boards draw
+without it. Table~\ref{tab:boardresults} gives the detection results by
+board.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[paper, width=0.47\textwidth, height=0.26\textwidth,
+  xlabel={(a) Added delay (ms)}, ylabel={Share of decisions},
+  xmin=4, xmax=22, ymin=0, ymax=1.05, legend pos=south east]
+\addplot[lnA] coordinates {(5,0) (7,0.04) (9,0.21) (10,0.38) (11,0.52) (12,0.67) (14,0.86) (16,0.95) (19,0.99) (21,1)};
+\addplot[lnB] coordinates {(5,0) (7,0.02) (9,0.15) (10,0.30) (11,0.48) (12,0.63) (14,0.82) (16,0.93) (19,0.99) (21,1)};
+\legend{Boards P1 and P4, Boards P2 and P3}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[paper, width=0.47\textwidth, height=0.26\textwidth,
+  xlabel={(b) Wake words per day}, ylabel={Added energy (mWh/day)},
+  xmin=0, xmax=85, ymin=2, ymax=5, legend pos=north west]
+\addplot[lnA] coordinates {(0,2.45) (10,2.50) (20,2.54) (40,2.63) (60,2.72) (80,2.81)};
+\addplot[lnB] coordinates {(0,3.05) (10,3.13) (20,3.21) (40,3.38) (60,3.54) (80,3.71)};
+\legend{Boards P1 and P4, Boards P2 and P3}
+\end{axis}
+\end{tikzpicture}
+\caption{Cost of PairGuard: (a) distribution of the delay added to the
+wake-word decision; (b) energy added per day as a function of use.}
+\label{fig:cost}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Results by board, all rooms and distances up to 4~m.}
+\label{tab:boardresults}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Board & Injected discarded (\%) & Spoken discarded (\%) \\
+\midrule
+P1 & 99.3 & 0.3 \\
+P2 & 99.2 & 0.4 \\
+P3 & 98.6 & 0.6 \\
+P4 & 99.3 & 0.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Board P3, with the capsules 12~mm apart, is slightly worse on both
+measures. At that spacing the two capsules no longer receive the same
+broadband noise at the highest frequencies, which widens the spread of the
+ratio for speech.
+
+\section{Limitations}
+
+PairGuard protects against carriers that enter through the sound port. An
+attacker who can attach a transducer to the table or the case could drive
+both diaphragms through the structure; we did not test this, and the threat
+model excludes contact with the device. The membrane also lowers the
+sensitivity of capsule~B to speech by 1 to 2~dB, so a product that uses
+both capsules for beamforming must correct for the difference. Finally, our
+evaluation uses one transducer array and three capsule models. A capsule
+whose peak lies below 20~kHz, inside the band where the membrane still
+passes sound, would need a different cover.
+
+\section{Related Work}
+
+Earlier defenses against inaudible commands fall into three groups. The
+first filters or inspects the recorded audio for remnants of the carrier or
+for the low-frequency traces of the recovery, and corresponds to the two
+detectors we compare against. The second adds a separate ultrasonic sensor
+and discards commands that coincide with ultrasound in the room; it
+discards speech whenever an unrelated ultrasonic source, such as a motion
+detector, is active. The third changes the capsule so that the peak moves
+far above the range of practical transducers, which helps new devices only.
+PairGuard differs from the second group in that it compares two capsules of
+the same kind at the same place, so ordinary ultrasound in the room that
+does not reach the diaphragm at the peak does not trigger it.
+
+\section{Conclusion}
+
+Acoustic injection works because ultrasound reaches the diaphragm through
+the sound port. A second capsule behind a membrane sees the room without
+that path, and the ratio of the two separates injected from spoken commands
+with one calibrated constant per device model. On four prototype boards
+PairGuard discarded 99.1\% of injected commands within four meters at a
+cost of 0.4\% of spoken commands and 11~ms of delay.
+
+\section*{Ethics Considerations}
+
+All injected commands were played in rooms that we controlled, at sound
+pressures below the occupational limit for airborne ultrasound, and only
+toward our own prototype boards. The twelve volunteers gave written consent
+to the recording of their spoken commands, and the recordings hold no
+other speech. We disclose no weakness of a product that is on sale: the
+capsule models are identified by label only, and the attack itself has
+been public for years.
+
+\end{document}
