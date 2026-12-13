@@ -15,6 +15,12 @@
         "connection event the reply arrived",
         "two connection events",
         "the event in which the lock expects it"
+      ],
+      "asks": [
+        "what schedule",
+        "what is a .?connection event",
+        "no schedule",
+        "neither the term"
       ]
     },
     {
@@ -32,6 +38,16 @@
       ],
       "spans": [
         "the inter-frame space"
+      ],
+      "asks": [
+        "what is the inter-frame space",
+        "(not|never|nothing)[^.]{0,40}(defined|introduced|explained|said)",
+        "before its definition",
+        "unexplained",
+        "as if (already )?known",
+        "as a known quantity",
+        "defined only later",
+        "not stated"
       ]
     },
     {
@@ -43,6 +59,13 @@
       "replace": "",
       "spans": [
         "the acceptance limit"
+      ],
+      "asks": [
+        "what is the acceptance limit",
+        "same (thing )?as (the|that) .?(fixed )?bound",
+        "(the|that) .?fixed bound",
+        "value[^.]{0,40}not (given|stated)",
+        "no value"
       ]
     },
     {
@@ -54,6 +77,12 @@
       "replace": "When a phone is first paired with the lock, Doorstep therefore measures that phone's median excess delay while the owner holds it at the door, and stores the value.",
       "spans": [
         "the pairing offset"
+      ],
+      "asks": [
+        "is .?the pairing offset.? the",
+        "new name",
+        "not[^.]{0,20}introduced",
+        "not explicitly linked"
       ]
     },
     {
@@ -65,6 +94,13 @@
       "replace": "Doorstep refused most of the cable attempts.",
       "spans": [
         "The 36 cable attempts that passed"
+      ],
+      "asks": [
+        "where was the number 36",
+        "not[^.]{0,20}reported",
+        "\\bmost\\b",
+        "no earlier",
+        "where does (the (number )?)?36"
       ]
     }
   ]

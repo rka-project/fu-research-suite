@@ -5,6 +5,7 @@
                    [--repeats K] [--jobs J] [--defects all|none|L01,L03] [--dpi 110]
   run.py contracts --model M [--runtime claude|codex|http] [--config FILE] [--out DIR]
                    [--repeats K] [--jobs J] [--defects all|none|K01,K03]
+  run.py rescore   DIR
 
 layout plants the chosen defects in evals/layout/paper.tex, compiles it, and runs the
 suite's page_check.py (render, packets, the dispatch lines of commands.txt, collect).
@@ -15,7 +16,12 @@ and pdftoppm.
 contracts plants the chosen defects in evals/contracts/manuscript.md and runs the
 suite's first_reading.py with the Paragraph Contracts (index, plan --contracts, the
 dispatcher's prefix-batch, collect). A planted defect is found when the quote of an
-issue or of a cannot-place entry overlaps one of its key spans.
+issue or of a cannot-place entry overlaps one of its key spans and the reader's words
+match one of its asks. The keys of the defects that were not planted are matched the
+same way, so a run shows how often a key matches where nothing is wrong.
+
+rescore scores the saved answers of an earlier contracts run again with the current
+defects.json and writes DIR/results.rescored.json. It calls no model.
 
 The suite's scripts run as subprocesses of this interpreter with -I -B, as a user
 would run them. --runtime, --model and --config go to the dispatcher unchanged; there
@@ -124,7 +130,7 @@ def sum_repeats(repeats, planted_ids, listed):
     summed["found"] = sum(summed["found_in_repeats"].values())
     summed["possible"] = len(planted_ids) * len(complete)
     for field in listed:
-        summed[field] = sum(len(repeat[field]) for repeat in complete)
+        summed[field] = sum(repeat[field] if isinstance(repeat[field], int) else len(repeat[field]) for repeat in complete)
     # A failed call was still made and paid for, so these three cover every repeat.
     for field in ("calls", "seconds", "cost_usd"):
         summed[field] = round(sum(repeat[field] for repeat in repeats), 5)
@@ -145,17 +151,18 @@ def print_table(name, args, rows, summed, lines, results_file):
     print("results -> %s" % results_file)
 
 
-def finish(name, args, out, key, repeats, listed, rows_of, lines):
-    """Write results.json and print the table; refuse when no call of any repeat gave an answer."""
+def finish(name, args, out, key, repeats, listed, rows_of, lines, results_name="results.json", extra=None):
+    """Write the results file and print the table; refuse when no call of any repeat gave an answer."""
     if not any(repeat["answered"] for repeat in repeats):
         raise EvalError("Every call failed, so there is no score. First failure: %s\nThe calls' files are under %s."
                         % (repeats[0]["first_failure"], out))
     planted_ids = [row["id"] for row in key["planted"]]
     summed = sum_repeats(repeats, planted_ids, listed)
+    summed.update(extra(repeats) if extra else {})
     results = {"set": name, "model": args.model, "runtime": args.runtime, "defects": args.defects, "key": key,
                "repeats": repeats, "summed": summed, "note": NOTE}
-    write_json(out / "results.json", results)
-    print_table(name, args, rows_of(summed), summed, lines, out / "results.json")
+    write_json(out / results_name, results)
+    print_table(name, args, rows_of(summed), summed, lines, out / results_name)
     return 0
 
 
@@ -281,11 +288,20 @@ def raised_rows(findings, leads):
     return rows
 
 
+def key_matches(defect, block_id, block_text, rows):
+    """The rows that quote one of the defect's spans in its paragraph and say one of its asks."""
+    asks = [re.compile(ask, re.I) for ask in defect["asks"]]
+    return [row for row in rows if row["block_id"] == block_id
+            and any(overlaps(block_text, row["quote"], span) for span in defect["spans"])
+            and any(ask.search(row["text"]) for ask in asks)]
+
+
 def score_contracts(key, index, mapping, plan, findings, leads):
-    """One repeat's score: each planted defect found or missed and at which checkpoint, and what fell on controls.
+    """One repeat's score: each planted defect found or missed and at which checkpoint, and what else was raised.
 
     A checkpoint is "exit" when it is the exit of the broken contract's own paragraph, "entry" when it is
     its entry, and "later" for any other checkpoint, which saw the paragraph on the way to a later stop.
+    The key of a defect that was not planted is matched the same way; its rows stay in the control lists.
     """
     blocks = {block["block_id"]: block["text"] for block in index["blocks"]}
     roles = {entry["id"]: {role["id"]: role["at"] for role in entry.get("contract", [])} for entry in plan}
@@ -294,8 +310,7 @@ def score_contracts(key, index, mapping, plan, findings, leads):
     counted, defects = set(), []
     for defect in key["planted"]:
         block_id = mapping[defect["contract"]]
-        hits = [row for row in rows if row["block_id"] == block_id
-                and any(overlaps(blocks[block_id], row["quote"], span) for span in defect["spans"])]
+        hits = key_matches(defect, block_id, blocks[block_id], rows)
         counted.update(row["id"] for row in hits)
         by = [{"id": row["id"], "source": row["source"], "plan_id": row["plan_id"],
                "checkpoint": roles.get(row["plan_id"], {}).get(defect["contract"], "later")} for row in hits]
@@ -303,11 +318,18 @@ def score_contracts(key, index, mapping, plan, findings, leads):
                         "found_at": sorted({hit["checkpoint"] for hit in by})})
     rest = [dict(row, contract=paragraph_of.get(row["block_id"])) for row in rows if row["id"] not in counted]
     controls = set(key["controls"])
+    on_control = [row for row in rest if row["contract"] in controls]
+    elsewhere = [row for row in rest if row["contract"] not in controls]
     return {"found": [defect["id"] for defect in defects if defect["by"]],
             "missed": [defect["id"] for defect in defects if not defect["by"]],
             "defects": defects,
-            "raised_on_control": [row for row in rest if row["contract"] in controls],
-            "raised_elsewhere": [row for row in rest if row["contract"] not in controls]}
+            "matched_where_not_planted": {
+                defect["id"]: [row["id"] for row in key_matches(defect, mapping[defect["contract"]],
+                                                                blocks[mapping[defect["contract"]]], rows)]
+                for defect in key.get("not_planted", [])},
+            "raised_on_control": on_control, "raised_elsewhere": elsewhere,
+            "issues": sum(1 for row in rows if row["source"] == "issue"),
+            "cannot_place": sum(1 for row in rows if row["source"] == "cannot_place")}
 
 
 def contracts_repeat(number, out, key, index, mapping, plan, args):
@@ -320,7 +342,8 @@ def contracts_repeat(number, out, key, index, mapping, plan, args):
     batch_file = events / "prefix-batch.json"
     result = {"repeat": number, "dir": str(rep), "complete": False, "checkpoints": len(plan), "failed_checkpoints": [],
               "answered": 0, "first_failure": (done.stderr or done.stdout).strip()[-600:], "calls": 0, "seconds": 0, "cost_usd": 0,
-              "found": [], "missed": [], "defects": [], "raised_on_control": [], "raised_elsewhere": []}
+              "found": [], "missed": [], "defects": [], "matched_where_not_planted": {}, "raised_on_control": [],
+              "raised_elsewhere": [], "issues": 0, "cannot_place": 0}
     if not batch_file.is_file():
         result["failed_checkpoints"] = [entry["id"] for entry in plan]
         return result
@@ -338,6 +361,35 @@ def contracts_repeat(number, out, key, index, mapping, plan, args):
     return result
 
 
+def finish_contracts(args, out, key, mapping, repeats, results_name="results.json"):
+    def not_planted(repeats):
+        complete = [repeat for repeat in repeats if repeat["complete"]]
+        return {"matched_where_not_planted_in_repeats": {
+            defect["id"]: sum(1 for repeat in complete if repeat["matched_where_not_planted"].get(defect["id"]))
+            for defect in key["not_planted"]}}
+
+    def rows(summed):
+        complete = [repeat for repeat in repeats if repeat["complete"]]
+        table = []
+        for defect in key["planted"]:
+            places = sorted({place for repeat in complete for row in repeat["defects"] if row["id"] == defect["id"]
+                             for place in row["found_at"]})
+            table.append("%-4s breaks %-10s found in %d of %d%s"
+                         % (defect["id"], defect["contract"], summed["found_in_repeats"][defect["id"]],
+                            summed["complete_repeats"], "  at: " + ", ".join(places) if places else ""))
+        for defect in key["not_planted"]:
+            table.append("%-4s not planted       its key matched in %d of %d"
+                         % (defect["id"], summed["matched_where_not_planted_in_repeats"][defect["id"]],
+                            summed["complete_repeats"]))
+        return table
+    return finish("contracts", args, out, dict(key, blocks=mapping), repeats,
+                  ("raised_on_control", "raised_elsewhere", "issues", "cannot_place"), rows,
+                  (("issues raised, in all", "issues"), ("cannot-place entries, in all", "cannot_place"),
+                   ("of both, inside a control contract's paragraph and matching no planted key", "raised_on_control"),
+                   ("of both, elsewhere and matching no planted key", "raised_elsewhere")),
+                  results_name, not_planted)
+
+
 def run_contracts(args):
     out = out_dir(args, "contracts")
     key = plant_contracts.plant(args.defects, out / "build")
@@ -349,20 +401,36 @@ def run_contracts(args):
           "--contracts", CONTRACTS_DIR, "--map", out / "map.json")
     plan = read_json(out / "plan.json")
     repeats = [contracts_repeat(number, out, key, index, mapping, plan, args) for number in range(1, args.repeats + 1)]
+    return finish_contracts(args, out, key, mapping, repeats)
 
-    def rows(summed):
-        complete = [repeat for repeat in repeats if repeat["complete"]]
-        table = []
-        for defect in key["planted"]:
-            places = sorted({place for repeat in complete for row in repeat["defects"] if row["id"] == defect["id"]
-                             for place in row["found_at"]})
-            table.append("%-4s breaks %-10s found in %d of %d%s"
-                         % (defect["id"], defect["contract"], summed["found_in_repeats"][defect["id"]],
-                            summed["complete_repeats"], "  at: " + ", ".join(places) if places else ""))
-        return table
-    return finish("contracts", args, out, dict(key, blocks=mapping), repeats, ("raised_on_control", "raised_elsewhere"), rows,
-                  (("raised inside a control contract's paragraph", "raised_on_control"),
-                   ("raised elsewhere", "raised_elsewhere")))
+
+def run_rescore(args):
+    """Score the saved answers of a contracts run again with the current defects.json; no call is made."""
+    out = Path(args.dir).resolve()
+    try:
+        old = read_json(out / "results.json")
+        built = (out / "build/manuscript.md").read_bytes()
+        index, mapping, plan = (read_json(out / name) for name in ("index.json", "map.json", "plan.json"))
+    except (OSError, ValueError) as exc:
+        raise UsageError("%s is not the directory of a finished run: %s" % (out, exc))
+    if old.get("set") != "contracts":
+        raise UsageError("%s holds a %s run; only a contracts run can be scored again." % (out, old.get("set")))
+    text, key = plant_contracts.planted_text(old["defects"])
+    if text.encode("utf-8") != built:
+        raise EvalError("The manuscript of this run is not what the current defects.json and manuscript.md give for "
+                        "--defects %s, so the current key does not describe it." % old["defects"])
+    repeats = []
+    for repeat in old["repeats"]:
+        rep = out / ("repeat-%02d" % repeat["repeat"])
+        if (rep / "findings.json").is_file():
+            repeat = dict(repeat, **score_contracts(key, index, mapping, plan, read_json(rep / "findings.json"),
+                                                    read_json(rep / "findings.cannot-place.json")))
+        repeats.append(repeat)
+    target = out / "results.rescored.json"
+    if target.exists():
+        target.unlink()
+    return finish_contracts(argparse.Namespace(model=old["model"], runtime=old["runtime"], defects=old["defects"]),
+                            out, key, mapping, repeats, target.name)
 
 
 # ---------------------------------------------------------------------------
@@ -393,13 +461,16 @@ def build_parser():
                              help="Which defects to plant (default all). none runs the check on the clean text.")
         if name == "layout":
             command.add_argument("--dpi", type=positive, default=110, help="Resolution of the page images (default 110).")
+    summary = "Score the saved answers of a contracts run again with the current defects.json. Calls no model."
+    rescore = commands.add_parser("rescore", help=summary, description=summary)
+    rescore.add_argument("dir", metavar="DIR", help="The --out directory of a finished contracts run.")
     return parser
 
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
-        return run_layout(args) if args.command == "layout" else run_contracts(args)
+        return {"layout": run_layout, "contracts": run_contracts, "rescore": run_rescore}[args.command](args)
     except (UsageError, plant_layout.PlantError, plant_contracts.PlantError) as exc:
         sys.stderr.write("run: error: %s\n" % exc)
         return 2

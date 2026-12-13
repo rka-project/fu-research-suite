@@ -8,12 +8,14 @@ Each edit replaces a string that occurs exactly once. An edit deletes, moves, or
 rewrites an earlier sentence that supplies what one contract's entry_knowledge names,
 so the contract, which is left as it is, is no longer true of the text. DIR/key.json is
 
-  {"planted": [{"id", "contract", "spans"}], "controls": [contract ids no planted defect breaks],
+  {"planted": [{"id", "contract", "spans", "asks"}], "not_planted": [the same, for the other defects],
+   "controls": [contract ids no planted defect breaks],
    "contracts": {contract id: the opening words of its paragraph}}
 
 A span is an exact string inside the contract's paragraph where the thing that is no
-longer supplied is used. The openings come from map.json; block ids are left to the
-harness, because they change when an edit removes a block.
+longer supplied is used. An ask is a regular expression for what a reader who lacks
+that thing says about the span. The openings come from map.json; block ids are left to
+the harness, because they change when an edit removes a block.
 
 Exit codes: 0 done, 2 input error.
 """
@@ -71,6 +73,14 @@ def load_spec(path=DEFECTS_FILE):
         spans = defect.get("spans")
         if not isinstance(spans, list) or not spans or not all(isinstance(span, str) and span for span in spans):
             raise PlantError("%s: spans must be a nonempty list of strings." % name)
+        asks = defect.get("asks")
+        if not isinstance(asks, list) or not asks or not all(isinstance(ask, str) and ask for ask in asks):
+            raise PlantError("%s: asks must be a nonempty list of regular expressions." % name)
+        for ask in asks:
+            try:
+                re.compile(ask)
+            except re.error as exc:
+                raise PlantError("%s: asks holds a pattern that does not compile: %r (%s)" % (name, ask, exc))
     return spec, mapping, contracts
 
 
@@ -109,28 +119,37 @@ def paragraph_of(text, opening):
     return blocks[0]
 
 
-def build_key(text, planted, mapping):
-    rows = []
-    for defect in planted:
-        paragraph = paragraph_of(text, mapping[defect["contract"]])
-        outside = [span for span in defect["spans"] if span not in paragraph]
-        if outside:
-            raise PlantError("%s: the span %r is not in the paragraph of contract %s."
-                             % (defect["id"], outside[0], defect["contract"]))
-        rows.append({"id": defect["id"], "contract": defect["contract"], "spans": defect["spans"]})
+def key_row(text, defect, mapping):
+    paragraph = paragraph_of(text, mapping[defect["contract"]])
+    outside = [span for span in defect["spans"] if span not in paragraph]
+    if outside:
+        raise PlantError("%s: the span %r is not in the paragraph of contract %s."
+                         % (defect["id"], outside[0], defect["contract"]))
+    return {"id": defect["id"], "contract": defect["contract"], "spans": defect["spans"], "asks": defect["asks"]}
+
+
+def build_key(text, planted, mapping, defects):
+    rows = [key_row(text, defect, mapping) for defect in planted]
+    names = {row["id"] for row in rows}
     for opening in mapping.values():
         paragraph_of(text, opening)
     broken = {row["contract"] for row in rows}
-    return {"planted": rows, "controls": [name for name in mapping if name not in broken], "contracts": mapping}
+    return {"planted": rows, "not_planted": [key_row(text, defect, mapping) for defect in defects if defect["id"] not in names],
+            "controls": [name for name in mapping if name not in broken], "contracts": mapping}
 
 
-def plant(wanted, out_dir, defects_file=DEFECTS_FILE):
+def planted_text(wanted, defects_file=DEFECTS_FILE):
+    """(manuscript text, key) for the chosen defects, with nothing written."""
     spec, mapping, _ = load_spec(defects_file)
     planted = choose(spec, wanted)
     with open(Path(defects_file).parent / spec["manuscript"], "r", encoding="utf-8", newline="") as handle:
         clean = handle.read()
     text = plant_text(clean, planted)
-    key = build_key(text, planted, mapping)
+    return text, build_key(text, planted, mapping, spec["defects"])
+
+
+def plant(wanted, out_dir, defects_file=DEFECTS_FILE):
+    text, key = planted_text(wanted, defects_file)
     out_dir = Path(out_dir)
     if out_dir.exists() and (not out_dir.is_dir() or any(out_dir.iterdir())):
         raise PlantError("--out %s is not an empty directory; choose a new one." % out_dir)

@@ -65,6 +65,8 @@ Run [validate_findings.py](../scripts/validate_findings.py) with `--manuscript` 
 
 A [Paragraph Contract](../../research-orchestrator/references/authoring-ir-guide.md) says what the reader holds when a paragraph starts and what they leave with. A reader stopped just before the paragraph tests the first; a reader stopped at its end tests the second.
 
+This check stays optional. On the invented text in the repository's `evals/`, one model's readers raised about thirty items per pass on a text in which every contract holds, most of them cannot-place entries. They raised about three times as many when five contracts were broken, and the broken ones were among them. So the check finds a broken contract, but it does not tell you by itself which items point at one. Use it on the few paragraphs whose contracts you doubt, and read the contract sheet.
+
 Write a map file that names the index block of each contract's paragraph: `{"eval-p1": "B0012"}`. Then replace the `plan` and `collect` commands above:
 
 ```bash

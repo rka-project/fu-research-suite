@@ -77,11 +77,11 @@ def reader_answer(raise_at):
                 continue
             anchor = {"block_id": last["block_id"], "quote": quote}
             if kind == "cannot_place":
-                observation["cannot_place"].append({"anchor": anchor, "note": "Nothing so far says what this is."})
+                observation["cannot_place"].append({"anchor": anchor, "note": "What is a %s? Nothing so far says." % quote})
             else:
                 observation["issues"].append({
                     "id": "R%d" % (len(observation["issues"]) + 1), "category": "unavailable_prerequisite", "anchor": anchor,
-                    "reader_question": "What is this?", "consequence": "The reader cannot follow the sentence.",
+                    "reader_question": "What is %s?" % quote, "consequence": "The reader cannot follow the sentence.",
                     "severity": "major", "confidence": "high"})
         return json.dumps(observation)
     return answer
@@ -176,16 +176,18 @@ PLAN = [
     {"id": "use-p1-out", "contract": [{"id": "use-p1", "version": 1, "at": "exit"}, {"id": "next-p1", "version": 1, "at": "entry"}]},
     {"id": "next-p1-out", "contract": [{"id": "next-p1", "version": 1, "at": "exit"}]},
 ]
-CONTRACT_KEY = {"planted": [{"id": "K01", "contract": "use-p1", "spans": ["the RTB"]}], "controls": ["first-p1", "next-p1"]}
+CONTRACT_KEY = {"planted": [{"id": "K01", "contract": "use-p1", "spans": ["the RTB"], "asks": ["what is (the )?RTB", "never said"]}],
+                "not_planted": [{"id": "K02", "contract": "next-p1", "spans": ["the monitor"], "asks": ["which monitor"]}],
+                "controls": ["first-p1", "next-p1"]}
 
 
-def finding(plan_id, number, block_id, quote, reader_quote=None):
+def finding(plan_id, number, block_id, quote, reader_quote=None, question="What is the RTB?"):
     location = "%s, line 5" % block_id + ("; reader quoted: \"%s\"" % reader_quote if reader_quote else "")
-    return {"id": "FR-%s-%d" % (plan_id, number), "exact_quote": quote, "location": location, "researcher_question": "What is this?"}
+    return {"id": "FR-%s-%d" % (plan_id, number), "exact_quote": quote, "location": location, "researcher_question": question}
 
 
-def lead(plan_id, block_id, quote):
-    return {"plan_id": plan_id, "anchor": {"block_id": block_id, "quote": quote}, "exact_quote": quote, "note": "Not placed."}
+def lead(plan_id, block_id, quote, note="The text never said what this is."):
+    return {"plan_id": plan_id, "anchor": {"block_id": block_id, "quote": quote}, "exact_quote": quote, "note": note}
 
 
 class ContractScoreTests(unittest.TestCase):
@@ -204,6 +206,19 @@ class ContractScoreTests(unittest.TestCase):
         self.assertEqual(score["found"], ["K01"])
         self.assertEqual(score["defects"][0]["by"], [{"id": "CP-next-p1-out-1", "source": "cannot_place",
                                                      "plan_id": "next-p1-out", "checkpoint": "later"}])
+
+    def test_a_quote_on_the_span_that_asks_something_else_is_a_miss_and_is_listed(self):
+        score = self.score([finding("use-p1-out", 1, "B0003", "when the RTB is above", question="Is the RTB measured per session?")])
+        self.assertEqual((score["found"], score["missed"]), ([], ["K01"]))
+        self.assertEqual([row["id"] for row in score["raised_elsewhere"]], ["FR-use-p1-out-1"])
+
+    def test_the_key_of_a_defect_that_was_not_planted_is_matched_and_its_rows_stay_on_the_control(self):
+        asked = lead("next-p1-out", "B0004", "the monitor", note="Which monitor is meant?")
+        other = finding("next-p1-out", 1, "B0004", "the monitor flags", question="How does it flag them?")
+        score = self.score([other], [asked])
+        self.assertEqual(score["matched_where_not_planted"], {"K02": ["CP-next-p1-out-1"]})
+        self.assertEqual([row["id"] for row in score["raised_on_control"]], ["FR-next-p1-out-1", "CP-next-p1-out-1"])
+        self.assertEqual((score["issues"], score["cannot_place"]), (1, 1))
 
     def test_another_question_about_the_same_paragraph_is_a_miss(self):
         score = self.score([finding("use-p1-out", 1, "B0003", "The limit is set once.")])
@@ -244,6 +259,11 @@ class EndToEnd(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name).resolve()
+        self.default_out = self.listed_default_out()
+
+    @staticmethod
+    def listed_default_out():
+        return sorted(p.name for p in (REPO / "evals/out").iterdir()) if (REPO / "evals/out").exists() else []
 
     def serve(self, answer):
         endpoint = Endpoint(answer)
@@ -259,7 +279,7 @@ class EndToEnd(unittest.TestCase):
 
     def assert_plugin_left_alone(self):
         self.assertEqual([str(p) for p in PLUGIN.rglob("__pycache__")], [])
-        self.assertFalse((REPO / "evals/out").exists() and any((REPO / "evals/out").iterdir()))
+        self.assertEqual(self.listed_default_out(), self.default_out)
 
 
 class ContractsEndToEndTests(EndToEnd):
@@ -287,6 +307,8 @@ class ContractsEndToEndTests(EndToEnd):
                              [("eval-p1", "three lock models")])
             self.assertEqual(repeat["raised_elsewhere"], [])
         self.assertEqual(results["summed"]["found_in_repeats"], {"K01": 2, "K02": 0, "K03": 2, "K04": 0, "K05": 0})
+        self.assertEqual((results["summed"]["issues"], results["summed"]["cannot_place"]), (4, 2))
+        self.assertEqual(results["summed"]["matched_where_not_planted_in_repeats"], {})
         self.assertEqual((results["summed"]["found"], results["summed"]["possible"], results["summed"]["raised_on_control"],
                           results["summed"]["calls"], results["summed"]["complete_repeats"]), (4, 10, 2, 28, 2))
         self.assertEqual(endpoint.calls, 28)
@@ -305,6 +327,25 @@ class ContractsEndToEndTests(EndToEnd):
         self.assertEqual((results["summed"]["planted"], results["summed"]["possible"], results["summed"]["raised_on_control"]),
                          (0, 0, 1))
         self.assertEqual((out / "build/manuscript.md").read_bytes(), (REPO / "evals/contracts/manuscript.md").read_bytes())
+        self.assertEqual(results["summed"]["matched_where_not_planted_in_repeats"],
+                         {"K01": 0, "K02": 0, "K03": 0, "K04": 0, "K05": 0})
+        self.assertIn("K03  not planted       its key matched in 0 of 1", done.stdout)
+
+    def test_a_key_that_matches_the_clean_text_is_counted_and_rescore_gives_the_same_score_without_a_call(self):
+        endpoint, config = self.serve(reader_answer({"the acceptance limit": "issue"}))
+        out = self.dir / "clean"
+        done = self.run_harness("contracts", "--out", out, "--runtime", "http", "--config", config, "--model", "stub-request",
+                                "--defects", "none")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        results = json.loads((out / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual(results["summed"]["matched_where_not_planted_in_repeats"]["K03"], 1)
+        calls = endpoint.calls
+        again = self.run_harness("rescore", out)
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertEqual(endpoint.calls, calls)
+        rescored = json.loads((out / "results.rescored.json").read_text(encoding="utf-8"))
+        self.assertEqual(rescored["summed"], results["summed"])
+        self.assertEqual(self.run_harness("rescore", self.dir / "missing").returncode, 2)
 
     def test_when_every_call_fails_there_is_no_score(self):
         endpoint, config = self.serve(lambda body: "I cannot answer in JSON.")
