@@ -65,7 +65,7 @@ When the suite runs in Antigravity, the host can delegate research work to Codex
 |---|---|
 | [Paper or rebuttal](./skills/grounded-review-and-polish/references/paper-rebuttal-exchange.md) | Claude Code writes approved prose. Codex checks the exact claim against primary evidence. Swap roles for a Codex-authored draft. |
 | [Proposal](./skills/grant-proposal-guide/references/proposal-exchange.md) | Claude drafts the scientific story. A fresh reader reviews the submission view. Codex checks the dated call, PDF and cross-section commitments separately. |
-| [Scientific figures](./skills/syssec-paper-guide/references/figure-production.md) | Codex plots from frozen data. Claude recomputes and reads the export. For Figure 1, use Atlas layouts to create original panels and independently inspect the exact rendered revision. |
+| [Scientific figures](./skills/syssec-paper-guide/references/figure-production.md) | Codex plots from frozen data. Claude recomputes and reads the export. For Figure 1, use Atlas layouts to create original panels and independently inspect the exact rendered revision. Once a draft compiles, `page_check.py` puts every rendered page before a checker from another model family. |
 | [Review receipt](./skills/research-orchestrator/references/review-receipts.md) | Keep actual tool/model, input version, checked sources, verdict and disposition locally. A fallback or absent reviewer remains visible. |
 
 [Formal executor dispatch](./skills/research-orchestrator/references/executor-dispatch.md) uses the existing [handoff](./resources/executor_handoff_schema.json) and RKA Core mission state. Routine reviews and inline edits can proceed without opening a mission.
@@ -175,6 +175,26 @@ python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/first_reading.py" 
 - `plan` writes the plan file that `dispatch_reader.py prefix-batch --plan` accepts. `--section-ends` finds sections from Markdown headings; on LaTeX source use `--after-words` or `--through-block`.
 - `collect` writes draft findings, the readers' `cannot_place` leads, and one review receipt per checkpoint. It checks them with `validate_findings.py` and `validate_review_receipt.py` first and writes nothing if they are rejected.
 - `plan --contracts PATH --map MAP.json` stops one reader before and one at the end of each approved Paragraph Contract's paragraph. `PATH` is a contracts directory or a `bundle.json`; the map names each contract's index block. With `--plan` and `--contracts`, `collect` also writes `<findings stem>.contract-sheet.json`, which lays each contract beside the readers' understanding at its entry and exit. The script fills no verdict.
+- No command replaces an existing file. Exit codes: 0 means done, 2 means an input or usage error.
+
+### page_check.py
+
+[page_check.py](./skills/grounded-review-and-polish/scripts/page_check.py) prepares a visual check of whole pages and collects its results. A checker is shown the rendered pages of a compiled PDF and reports what a reader can point at: text too small to read, overlapping labels, a table past the margin, a stranded heading. It gives no score. The script calls no model. The checker is called by the vendored `dispatch_reader.py visual`. The [figure guide](./skills/syssec-paper-guide/references/figure-production.md) gives the commands in order.
+
+```bash
+SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"
+PROJECT_DIR="/absolute/path/to/manuscript-project"
+python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/page_check.py" render --pdf "$PROJECT_DIR/paper.pdf" --out-dir "$PROJECT_DIR/pages" [--dpi 110] [--pages 1-12]
+python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/page_check.py" render --images "$PROJECT_DIR/pages" [--pdf "$PROJECT_DIR/paper.pdf"]
+python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/page_check.py" facts --pdf "$PROJECT_DIR/paper.pdf" --out "$PROJECT_DIR/facts.json" [--latex-log "$PROJECT_DIR/paper.log"] [--page-limit N]
+python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/page_check.py" packets --pages "$PROJECT_DIR/pages/pages.json" --out-dir "$PROJECT_DIR/check" [--brief "$PROJECT_DIR/brief.txt"] [--pages-per-call 1|2]
+python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/page_check.py" collect --pages "$PROJECT_DIR/pages/pages.json" --packets "$PROJECT_DIR/check" --events "$PROJECT_DIR/check/events" --maker-tool TOOL --maker-model MODEL --maker-family gpt|claude|gemini|other|unknown --out-observations "$PROJECT_DIR/observations.json" --out-receipts "$PROJECT_DIR/receipts"
+```
+
+- `render` needs `pdftoppm` from poppler and writes the page images and `pages.json`. `render --images` indexes page images rendered some other way; each file name ends in its page number.
+- `facts` records the page count, fonts that are not embedded, Type 3 fonts, and overfull boxes from a LaTeX log. It uses `pdfinfo` and `pdffonts` when they are present and says `not_checked` when they are not.
+- `packets` writes one packet per page and `commands.txt`, one `dispatch_reader.py visual` line per packet. Replace `RUNTIME_AND_MODEL` in each line with `--runtime ... --model ...`. The lines can run in parallel.
+- `collect` writes the observations and one `visual_checker` review receipt per packet. It uses an answer only when the call's record shows that the packet's page images were sent. Any other packet gets a `not_assessed` receipt. It checks the receipts with `validate_review_receipt.py` first and writes nothing if one is rejected.
 - No command replaces an existing file. Exit codes: 0 means done, 2 means an input or usage error.
 
 Admission is a PI-guided workflow. The scripts do not prove semantic equivalence or submission readiness. Macro expansion, alignment after large rewrites, and metric interpretation can require manual inspection. No corpus-wide false-positive or false-negative rate has been measured.

@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/rka-project/review-academic-writing",
-  "commit": "4d55061766c2d9fa0b7884f450f7c5b92f00bfd7",
+  "commit": "5748053382acb339d851ff401c10497d46569a6b",
   "license": "Apache-2.0",
   "files": {
     "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -11,7 +11,7 @@
     "assets/prompts/masked.txt": "65e4343368a044bd74cbc460f17afbb83a139b6d034693354dc81ea8fd5731d2",
     "assets/prompts/prefix.txt": "ebaa3b7e5aeb4db90554a492a1bf8c0a1004e04ffe8a9dd6a797ddbd008a5e17",
     "assets/reader-profile.json": "19930427a17f5ce3bd4c0d0542acb3cd72f380a7333d44355db1e1df78edca8e",
-    "scripts/dispatch_reader.py": "2d4afcbaa8f30456eae7dc00b7cd8528076ac9af22e40855bb769fa361eda1a8",
+    "scripts/dispatch_reader.py": "251cc1af50f9a41ca891b47f62dc811622212f127a78081a7ee07a5bd5ae4b23",
     "scripts/masked_reader.py": "383b0d51a279004e5ec5c8381e92de4aba58954eb8c03099531238b5500f4e07",
     "scripts/review_packets.py": "9a0ae9662516a16573b848ef07259d8b00354acd59f66f9221f1bc36bb9eb669"
   }

@@ -56,7 +56,7 @@ Inline calls are shorthand. Call recipes for every operation below live in the [
 | Drafting any admitted unit, or rewriting after review | [prose-craft-syssec.md](./references/prose-craft-syssec.md) |
 | Human subjects, real devices, vulnerability disclosure, artifact plans | [ethics-openscience.md](./references/ethics-openscience.md) |
 | Choosing Figure 1’s argument and exemplars | [fig1-roles-security.md](./references/fig1-roles-security.md) |
-| Producing a quantitative plot, adapting an Atlas layout or checking the final render | [figure-production.md](./references/figure-production.md) |
+| Producing a quantitative plot, adapting an Atlas layout, checking the final render or checking whole pages of a compiled draft | [figure-production.md](./references/figure-production.md) |
 
 Load one or two at a time. A defense paper at T1 and T2 needs only the threat-model reference and one pitfalls file.
 

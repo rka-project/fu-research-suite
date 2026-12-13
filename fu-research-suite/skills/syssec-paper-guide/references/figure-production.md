@@ -40,3 +40,25 @@ After export or reconstruction, give the Checker the approved brief and the fina
 For Gate 3 visual verification, route the exported render and brief to a **Cross-Family Checker** outside the Maker's model family (including when a layout is rebuilt into production SVG). Record the exact render artifact, page/panel locator, pixel findings and any unavailable/same-family fallback in a [review receipt](../../research-orchestrator/references/review-receipts.md) while unaffected work proceeds.
 
 The coordinator and Maker handle routine caption wording, verification or completion of source attribution, spacing, clipping, labels, swapped marks, incorrect units and a reversed edge directly when the approved source resolves them. Apply the authorized change or return a local patch for protected human text, then re-render; these repairs need no new PI decision. Keep unresolved attribution explicit and use an original text/layout card when artwork rights are unclear. If the correction changes a physical mechanism, trust boundary, headline claim, metric or a proposal's thrust dependency, show the affected alternatives to the PI. Archive the approved editable source, frozen export and caption with the Atlas card. Invalidate only affected checks when the PI or a coauthor edits the source.
+
+## Check whole pages
+
+The check above looks at one figure. Once a compiled draft exists, the same Gate 3 rule can be applied to every page: text in a figure too small to read at print size, overlapping labels, a table past the margin, a stranded heading, a distinction that only color carries. Run it when someone asks for it.
+
+```bash
+SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"
+PROJECT_DIR="/absolute/path/to/manuscript-project"
+PC="$SUITE_DIR/skills/grounded-review-and-polish/scripts/page_check.py"
+RUN="$PROJECT_DIR/authoring-ir/reviews/page-check-r1"
+python3 "$PC" render --pdf "$PROJECT_DIR/paper.pdf" --out-dir "$RUN/pages"
+python3 "$PC" facts --pdf "$PROJECT_DIR/paper.pdf" --latex-log "$PROJECT_DIR/paper.log" --page-limit 13 --out "$RUN/facts.json"
+python3 "$PC" packets --pages "$RUN/pages/pages.json" --out-dir "$RUN/check" --brief "$RUN/brief.txt"
+# Replace RUNTIME_AND_MODEL in each line of $RUN/check/commands.txt, then run the lines. They can run in parallel.
+python3 "$PC" collect --pages "$RUN/pages/pages.json" --packets "$RUN/check" --events "$RUN/check/events" --maker-tool claude_code --maker-model MAKER_MODEL --maker-family claude --out-observations "$RUN/observations.json" --out-receipts "$RUN/receipts"
+```
+
+Each line of `commands.txt` sends one page image to the checker through the pinned `dispatch_reader.py visual`. Choose a checker from another model family than the Maker's. `--brief` is optional text for the checker: the approved reader question, the column width, fixed terms, or the layout note of the exemplar a figure was built from.
+
+`collect` writes two outputs. `observations.json` lists what the checker could point at, each with its page, place, kind and the page image's hash. `receipts/` holds one [review receipt](../../research-orchestrator/references/review-receipts.md) per page. A receipt counts only when the call's record shows that the page image was sent, and it names the page and the image hash.
+
+The check gives no score and no opinion on whether a page is attractive. A page with no observation is weak evidence: this checker reported nothing. Measured items (page count, fonts that are not embedded, Type 3 fonts, overfull boxes) come from `facts.json`, which no model writes. Without poppler, render the pages some other way and pass `render --images`.

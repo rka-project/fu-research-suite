@@ -28,13 +28,13 @@ The suite re-expresses these ideas in its own words and examples for systems sec
 
 ## Vendored code
 
-**review-academic-writing** (Apache License 2.0; [rka-project/review-academic-writing](https://github.com/rka-project/review-academic-writing), by the same author as this suite). The directory [skills/grounded-review-and-polish/vendor/review-academic-writing/](./skills/grounded-review-and-polish/vendor/review-academic-writing/) holds unmodified copies of files from commit `4d55061766c2d9fa0b7884f450f7c5b92f00bfd7`:
+**review-academic-writing** (Apache License 2.0; [rka-project/review-academic-writing](https://github.com/rka-project/review-academic-writing), by the same author as this suite). The directory [skills/grounded-review-and-polish/vendor/review-academic-writing/](./skills/grounded-review-and-polish/vendor/review-academic-writing/) holds unmodified copies of files from commit `5748053382acb339d851ff401c10497d46569a6b`:
 
 - `scripts/review_packets.py`, `scripts/dispatch_reader.py`, and `scripts/masked_reader.py`;
 - the prompt files `assets/prompts/branch.txt`, `challenge.txt`, `fidelity-audit.txt`, `masked.txt`, and `prefix.txt`;
 - `assets/reader-profile.json` and `assets/masked-reader-profile.json`.
 
-`LICENSE` in that directory is the source repository's license text. `VENDOR.json` records the source, the commit, and the SHA-256 of every copied file, and a suite test compares each file with it. The copies stay under Apache-2.0. The suite's own script `first_reading.py` imports `review_packets.py` and copies no code from it.
+`LICENSE` in that directory is the source repository's license text. `VENDOR.json` records the source, the commit, and the SHA-256 of every copied file, and a suite test compares each file with it. The copies stay under Apache-2.0. The suite's own script `first_reading.py` imports `review_packets.py` and copies no code from it. `page_check.py` writes command lines that run `dispatch_reader.py` and copies no code from it.
 
 ## Published methods and public guidance
 
