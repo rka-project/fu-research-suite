@@ -179,7 +179,7 @@ python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/first_reading.py" 
 
 ### page_check.py
 
-[page_check.py](./skills/grounded-review-and-polish/scripts/page_check.py) prepares a visual check of whole pages and collects its results. A checker is shown the rendered pages of a compiled PDF and reports what a reader can point at: text too small to read, overlapping labels, a table past the margin, a stranded heading. It gives no score. The script calls no model. The checker is called by the vendored `dispatch_reader.py visual`. The [figure guide](./skills/syssec-paper-guide/references/figure-production.md) gives the commands in order.
+[page_check.py](./skills/grounded-review-and-polish/scripts/page_check.py) prepares a visual check of whole pages and collects its results. A checker is shown the rendered pages of a compiled PDF and reports what a reader can point at: text too small to read, overlapping labels, a table past the margin, a stranded heading. It gives no score. Run it whenever a compiled draft exists. The script calls no model. The checker is called by the vendored `dispatch_reader.py visual`. The [figure guide](./skills/syssec-paper-guide/references/figure-production.md) gives the commands in order.
 
 ```bash
 SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"

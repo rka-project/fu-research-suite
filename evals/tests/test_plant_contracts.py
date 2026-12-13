@@ -105,7 +105,7 @@ class ContractTests(Case):
 
 class KeyTests(Case):
     def test_the_key_names_the_broken_contracts_and_the_controls(self):
-        key = pc.build_key(self.planted, self.spec["defects"], self.map)
+        key = pc.build_key(self.planted, self.spec["defects"], self.map, self.spec["defects"])
         self.assertEqual([(row["id"], row["contract"]) for row in key["planted"]],
                          [("K01", "bg-p2"), ("K02", "design-p1"), ("K03", "eval-p2"), ("K04", "eval-p3"), ("K05", "limits-p1")])
         self.assertEqual(key["controls"], ["intro-p2", "design-p2", "eval-p1"])
@@ -113,14 +113,16 @@ class KeyTests(Case):
 
     def test_a_subset_leaves_the_other_contracts_as_controls(self):
         planted = pc.choose(self.spec, "K04,K01")
-        key = pc.build_key(pc.plant_text(self.clean, planted), planted, self.map)
+        key = pc.build_key(pc.plant_text(self.clean, planted), planted, self.map, self.spec["defects"])
         self.assertEqual([row["id"] for row in key["planted"]], ["K01", "K04"])
+        self.assertEqual([row["id"] for row in key["not_planted"]], ["K02", "K03", "K05"])
+        self.assertEqual(key["not_planted"][0]["asks"], self.spec["defects"][1]["asks"])
         self.assertEqual(len(key["controls"]), len(self.map) - 2)
 
     def test_a_span_outside_the_paragraph_and_a_find_that_is_not_there_are_refused(self):
         defect = dict(self.spec["defects"][0], spans=["Doorstep does not stop every relay."])
         with self.assertRaisesRegex(pc.PlantError, "K01.*not in the paragraph"):
-            pc.build_key(self.planted, [defect], self.map)
+            pc.build_key(self.planted, [defect], self.map, [defect])
         with self.assertRaisesRegex(pc.PlantError, "K03.*occurs 0 times"):
             pc.plant_text(self.planted, pc.choose(self.spec, "K03"))
         for wanted in ("K99", "K01,K01", ""):

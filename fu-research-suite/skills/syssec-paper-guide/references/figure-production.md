@@ -43,7 +43,7 @@ The coordinator and Maker handle routine caption wording, verification or comple
 
 ## Check whole pages
 
-The check above looks at one figure. Once a compiled draft exists, the same Gate 3 rule can be applied to every page: text in a figure too small to read at print size, overlapping labels, a table past the margin, a stranded heading, a distinction that only color carries. Run it when someone asks for it.
+The check above looks at one figure. Once a compiled draft exists, the same Gate 3 rule can be applied to every page: text in a figure too small to read at print size, overlapping labels, a table past the margin, a stranded heading, a distinction that only color carries. Run it whenever a compiled draft exists, and again after a change that moves figures or tables. It costs one call per page. On the planted pages in the repository's `evals/`, one model found each of eight planted problems in three runs of three and reported only minor points on the clean pages. That is one model on one invented paper, so read every observation against the page before you act on it.
 
 ```bash
 SUITE_DIR="${HOME}/.gemini/config/plugins/fu-research-suite"
