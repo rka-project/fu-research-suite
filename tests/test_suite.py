@@ -126,7 +126,7 @@ try:
     pj = json.loads((ROOT / "plugin.json").read_text())
     allowed = {"name", "displayName", "version", "author", "description", "logo", "suggestedPrompts"}
     check("1a. plugin.json keys are exactly the allowed set", set(pj) == allowed, str(set(pj) ^ allowed))
-    check("1b. plugin.json values", pj.get("name") == "fu-research-suite" and pj.get("version") == "1.3.0"
+    check("1b. plugin.json values", pj.get("name") == "fu-research-suite" and pj.get("version") == "1.4.0"
           and pj.get("logo") == "assets/logo.svg" and isinstance(pj.get("suggestedPrompts"), list)
           and len(pj["suggestedPrompts"]) == 3, json.dumps(pj)[:200])
 except Exception as e:  # noqa: BLE001
