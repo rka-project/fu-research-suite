@@ -1,0 +1,141 @@
+{
+  "cfp_override_rule": "Always verify the current Guide for Authors first; live call rules override static defaults",
+  "venue": "Journal of Accounting and Economics (JAE)",
+  "verify_status": "verify against the current Guide for Authors",
+  "format": {
+    "template": "Elsevier journal article; Word single column or LaTeX (Elsevier template encouraged). Editable source files plus a PDF for LaTeX submissions.",
+    "main_body_pages": "No page or word limit is stated in the guide. The abstract must not exceed 250 words; 1 to 7 keywords; 3 to 5 highlights of at most 85 characters each, in a separate file.",
+    "appendices": "Supplementary material is submitted with the manuscript, cited in the text, and appears online as received.",
+    "anonymity": "double anonymized: title page (authors, affiliations, acknowledgments, competing interests) and anonymized manuscript are separate files",
+    "cycles": "Rolling submission. USD 750 submission fee for unsolicited new manuscripts, none for resubmissions; a paper may be rejected by the editors without review."
+  },
+  "required_sections": [
+    {
+      "id": "ai_use_statement",
+      "title": "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "kind": "section",
+      "match": [
+        "declaration of generative ai and ai-assisted technologies in the manuscript preparation process",
+        "declaration of generative ai"
+      ],
+      "note": "Required at first submission when generative AI tools were used in preparing the manuscript, as a new section before the reference list. Not needed for basic grammar, spelling and reference tools, or when there is nothing to disclose.",
+      "applies_to": [
+        "empirical",
+        "theory"
+      ],
+      "requirement_level": "conditional",
+      "check_target": "manuscript"
+    },
+    {
+      "id": "highlights",
+      "title": "Highlights file",
+      "kind": "section",
+      "match": [
+        "highlights"
+      ],
+      "note": "3 to 5 bullet points, each at most 85 characters including spaces, as a separate editable file with 'highlights' in the file name.",
+      "applies_to": [
+        "empirical",
+        "theory"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "portal_only"
+    },
+    {
+      "id": "competing_interests",
+      "title": "Declaration of competing interests",
+      "kind": "section",
+      "match": [
+        "declaration of competing interest"
+      ],
+      "note": "Complete the declarations tool and upload the resulting document, or put the declaration on the title page. Never in the anonymized manuscript.",
+      "applies_to": [
+        "empirical",
+        "theory"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "portal_only"
+    },
+    {
+      "id": "title_page",
+      "title": "Separate title page",
+      "kind": "section",
+      "match": [
+        "title page"
+      ],
+      "note": "Authors, affiliations, corresponding author address and email, acknowledgments and funding go on the title page file only. The anonymized manuscript must not identify the authors, including in supplementary files.",
+      "applies_to": [
+        "empirical",
+        "theory"
+      ],
+      "requirement_level": "mandatory",
+      "check_target": "portal_only"
+    }
+  ],
+  "other_requirements": [
+    "State funding sources and the sponsors' role, or the standard no-funding sentence, on the title page.",
+    "Submit tables as editable text and figures as separate files; cite every table, figure and supplementary file in the text.",
+    "Read the guide's Research data section for the current data and code expectations before submission (not transcribed here; verify).",
+    "Reviewers and editors may not upload the unpublished manuscript to a generative AI tool; the author-side declaration above is separate from that rule."
+  ],
+  "review_dimensions": [
+    "Importance of the accounting question and the economic reasoning behind the prediction",
+    "Contribution relative to the closest published papers",
+    "Research design: identification, alternative explanations, and whether the comparison isolates the construct",
+    "Measurement and sample construction: construct validity, completeness of the sample, selection steps",
+    "Robustness and sensitivity of the main results, and how concentrated they are",
+    "Whether the conclusions go no further than the evidence",
+    "Exposition: length, structure and clarity"
+  ],
+  "adversarial_reviewer_personas": [
+    {
+      "id": "economics_reviewer",
+      "stance": "CREDIBILITY",
+      "focus": "What is the economic force, who bears the cost and who decides? Is the prediction derived from it, or is the paper a description looking for a question?"
+    },
+    {
+      "id": "identification_skeptic",
+      "stance": "SKEPTIC",
+      "focus": "What else differs between the groups compared? Name the confound, the selection step and the alternative explanation the design does not rule out."
+    },
+    {
+      "id": "measurement_reviewer",
+      "stance": "METHODS",
+      "focus": "Does each coded variable measure the construct? Coding rules fixed before the results, inter-coder agreement, sample completeness, and what a hand-collected sample leaves out."
+    },
+    {
+      "id": "institutional_reviewer",
+      "stance": "METHODS",
+      "focus": "Are the accounting standards, disclosure rules and contract terms described correctly, with the governing paragraph cited, and do the claims respect what the standard actually requires?"
+    },
+    {
+      "id": "contribution_reviewer",
+      "stance": "CREDIBILITY",
+      "focus": "Which published paper is closest, and what does a reader of that paper learn here that they did not know?"
+    },
+    {
+      "id": "reviewer_2_kill_memo",
+      "stance": "REJECT",
+      "focus": "One strongest rejection argument in about 200 words; a separate agent defends against it."
+    }
+  ],
+  "common_rejection_signals": [
+    "The main comparison confounds the construct with something else that differs between the groups (entity, document type, period, sample construction).",
+    "Descriptive evidence without an economic question, or a contribution that is incremental over a paper the authors do not engage.",
+    "A hand-collected sample whose construction rule misses cases, or coding rules adjusted after the results were seen.",
+    "Results that rest on a few firms or transactions while the claims are general.",
+    "Institutional facts wrong or loosely stated: what a standard requires, what a contract obliges, when an instrument is in force.",
+    "Claims in the abstract and introduction stronger than the evidence supports.",
+    "Too long: material that belongs in an online appendix kept in the main text."
+  ],
+  "verified_cycle": 2026,
+  "verified_on": "2026-12-13",
+  "source_url": "https://www.sciencedirect.com/journal/journal-of-accounting-and-economics/publish/guide-for-authors",
+  "ai_use_disclosure": {
+    "required": true,
+    "where": "A section titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', before the reference list, at first submission",
+    "note": "State the tool and the reason, and that the authors reviewed and edited the content and take full responsibility. AI tools may not be listed as authors. Figures made with generative AI are disclosed in each caption as well.",
+    "applies_when": "Generative AI or AI-assisted tools were used in preparing the manuscript, beyond basic grammar, spelling and reference checking."
+  },
+  "review_dimensions_note": "Suite reviewer prompts; consult the journal's aims and scope and the editors' guidance for its actual criteria."
+}
