@@ -3,7 +3,7 @@ r"""Deterministic structural/advisory lint for manuscript and proposal revisions
 
   verify_prose_fidelity.py diff --before old.tex --after new.tex
                                 [--term-locks locks.json] [--json]
-  verify_prose_fidelity.py scan draft.tex [--venue sp|usenix|ccs|ndss|iclr|neurips]
+  verify_prose_fidelity.py scan draft.tex [--venue sp|usenix|ccs|ndss|iclr|neurips|jae]
                                 [--term-locks locks.json] [--json]
 
 diff compares two versions of the same span or file:
@@ -38,7 +38,7 @@ from decimal import Decimal, InvalidOperation
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PLUGIN_ROOT = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
 VENUE_DIR = os.path.join(PLUGIN_ROOT, "resources", "venues")
-VENUES = ["sp", "usenix", "ccs", "ndss", "iclr", "neurips"]
+VENUES = ["sp", "usenix", "ccs", "ndss", "iclr", "neurips", "jae"]
 
 SEV_ORDER = {"CRITICAL": 0, "MAJOR": 1, "MINOR": 2, "INFO": 3}
 
@@ -1035,7 +1035,7 @@ def headings(text, latex):
     return out
 
 
-PAPER_TYPES = ["attack", "defense", "measurement", "system", "sok", "ml_sec"]
+PAPER_TYPES = ["attack", "defense", "measurement", "system", "sok", "ml_sec", "empirical", "theory"]
 DOCUMENT_TYPES = ["project_summary", "project_description"]
 
 

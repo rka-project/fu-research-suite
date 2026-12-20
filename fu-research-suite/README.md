@@ -111,7 +111,7 @@ Machine-read profiles and term-lock exports require JSON only. The .yaml extensi
 | [arp22_ml_sec.yaml](./resources/pitfalls/arp22_ml_sec.yaml) | ML-for-security pitfalls P1 to P10 with audit-dimension mappings |
 | [kouwe19_bench.yaml](./resources/pitfalls/kouwe19_bench.yaml) | Benchmarking flaws A1 to F4 and benchmarking crimes |
 | [grant_antipatterns.yaml](./resources/pitfalls/grant_antipatterns.yaml) | Proposal antipatterns GA-01 to GA-14 |
-| Venues: [sp](./resources/venues/sp.yaml), [usenix](./resources/venues/usenix.yaml), [ccs](./resources/venues/ccs.yaml), [ndss](./resources/venues/ndss.yaml), [iclr](./resources/venues/iclr.yaml), [neurips](./resources/venues/neurips.yaml) | Required sections, review dimensions, reviewer personas |
+| Venues: [sp](./resources/venues/sp.yaml), [usenix](./resources/venues/usenix.yaml), [ccs](./resources/venues/ccs.yaml), [ndss](./resources/venues/ndss.yaml), [iclr](./resources/venues/iclr.yaml), [neurips](./resources/venues/neurips.yaml), [jae](./resources/venues/jae.yaml) | Required sections, review dimensions, reviewer personas |
 | Funders: [nsf_pappg](./resources/funders/nsf_pappg.yaml), [nsf_satc](./resources/funders/nsf_satc.yaml), [nsf_career](./resources/funders/nsf_career.yaml), [darpa](./resources/funders/darpa.yaml) | Required documents, review criteria, panel personas |
 
 Every venue and funder file opens with `cfp_override_rule`. Always verify the current CFP or solicitation first, because live call rules override these static defaults.
