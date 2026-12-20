@@ -5,12 +5,14 @@ description: Orchestrates RKA 3.1 research projects as the Coordinator, routing 
 
 # Research Orchestrator
 
+For Writer-managed manuscripts the [revision handoff](../grounded-review-and-polish/references/writer-handoff.md) overrides standalone admission, approval bundles, style, drafting, direct polish and dispatch below. Use Writer's versioned decisions and read-only projections. Return proposed changes and impacts to Writer. Never create a parallel authoring record or switch to standalone permissions when a binding is stale or missing.
+
 As Brain, direct the research question, coordinate authoring and inspect evidence. Before production, use the [PI choice card](./references/pi-choice.md) for an open consequential fork. For a settled request, deliver the requested artifact directly.
 
 | Domain | Owns | Lives in |
 |---|---|---|
 | Research truth | Claims, scope versions, experiments, runs, observations, locators, decisions, audits | RKA Core |
-| Authoring truth | Question, selected claims, Evidence Uses, Spine, Paragraph Contracts, Sentence Intents, Term Locks, style profile | Local Authoring IR, see [authoring-ir-guide.md](./references/authoring-ir-guide.md) |
+| Authoring truth | Question, selected claims, Evidence Uses, Spine, Paragraph Contracts, Sentence Intents, Term Locks, style guidance | Writer for managed manuscripts, otherwise the [local Authoring IR](./references/authoring-ir-guide.md) |
 | Document truth | The accepted LaTeX or Markdown bytes, including every human edit | The paper or proposal repository |
 
 Route an existing manuscript plus new source material to [local revision](../grounded-review-and-polish/references/revise-existing-manuscript.md).

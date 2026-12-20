@@ -5,6 +5,8 @@ description: Guides NSF (CISE, SaTC, CAREER) and DARPA proposal work from solici
 
 # Grant Proposal Guide
 
+For Writer-managed proposals, the [revision handoff](../grounded-review-and-polish/references/writer-handoff.md) overrides standalone drafting, polish, style and dispatch below. Use the proposal guidance for domain checks. A request in Proposal Desk cannot authorize a scientific commitment or a full thrust rewrite.
+
 The **Coordinator** freezes evidence, solicitation and submission files, and shows [two small argument outlines](../research-orchestrator/references/pi-choice.md) with tradeoffs and a recommendation when framing is open. The Coordinator or a **Heavy Executor (Maker)** drafts settled Summary/thrust text; Advise / Polish starts immediately on existing text. The [proposal handoff](./references/proposal-exchange.md) defines each reader's packet and PI decisions.
 
 When materials update an existing draft, [revise the current manuscript](../grounded-review-and-polish/references/revise-existing-manuscript.md). Preserve coauthor edits. Preview local repairs.

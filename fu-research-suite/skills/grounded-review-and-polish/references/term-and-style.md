@@ -1,5 +1,7 @@
 # Term Locks and Author Style Calibration
 
+For Writer-managed work, the [revision handoff](./writer-handoff.md) takes precedence. Read the projected term locks and Writer V0's one line of style guidance. Skip standalone calibration and send proposed changes to Writer.
+
 This reference covers Loop C, Expression Lock. It explains how a concept gets a fixed name before prose exists, how that name is enforced during review, and how the PI's own voice is calibrated without the agent quietly learning rules nobody approved. It serves the [grounded review skill](../SKILL.md) and the drafting playbooks it reviews. The companion reference for reviewer simulation is [panel-pc-rebuttal.md](./panel-pc-rebuttal.md).
 
 Two ideas run through the whole file:

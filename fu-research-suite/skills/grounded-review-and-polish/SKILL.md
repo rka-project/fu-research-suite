@@ -5,6 +5,8 @@ description: Runs grounded, evidence-anchored review and meaning-preserving revi
 
 # Grounded Review and Polish
 
+For Writer-managed work, the [revision handoff](./references/writer-handoff.md) overrides direct polish and model dispatch. Preview only admitted edits. Missing or stale admission allows inspection only.
+
 For a requested sentence, label or paragraph, output only that text. For review, anchor issues to spans and explain their reader impact. Pass / No change is valid.
 
 **Advise / Polish** starts immediately on existing text, including pasted spans and rebuttals. When the PI supplies a manuscript plus updated slides, evidence or coauthor comments, [revise the current manuscript](./references/revise-existing-manuscript.md). Default to the smallest supported local revision and show the diff unless only clean text is requested. For pasted text, bind the patch to a local ID such as `legacy:p1.s1`. Preserve protected facts, terms and human edits; mark missing IR context `unassessed`. Re-read the base before applying. Keep seven-axis checks in authoring IR.

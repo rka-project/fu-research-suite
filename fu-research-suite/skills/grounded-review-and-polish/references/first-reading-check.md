@@ -1,5 +1,7 @@
 # First-Reading Check
 
+For Writer-managed revisions, use only the clean reader snapshot in the [revision handoff](./writer-handoff.md). A raw TeX or Markdown index can expose source comments to readers. The dispatch example below is for separately authorized review outside Writer V0.
+
 Every other simulated reader in the [grounded review skill](../SKILL.md) is given the whole manuscript. A first-reading reader is given the text only up to a chosen point, in a fresh context with no tools, and reports what it cannot follow there. The check runs only when someone asks for it.
 
 ## What it tests

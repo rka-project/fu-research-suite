@@ -2,6 +2,8 @@
 
 The PI owns meaning, human edits and submission.
 
+For Writer-managed manuscripts the [revision handoff](../skills/grounded-review-and-polish/references/writer-handoff.md) overrides standalone drafting, polishing and dispatch below. Use Writer's read-only state. Require current admission even for local wording. Preview only supplied edits, one admitted intent per sentence. Missing admission allows inspection only. V0 calls no models.
+
 **First reply.** If a consequential direction is open, show [two small samples](../skills/research-orchestrator/references/pi-choice.md): A and B with tradeoffs, one recommendation, one choice question; stop there. Draft settled targets directly; return bare requested text. Keep handoffs local.
 
 ## Controlled material pre-check
