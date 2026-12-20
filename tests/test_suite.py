@@ -55,6 +55,7 @@ skills/grounded-review-and-polish/scripts/verify_prose_fidelity.py
 skills/grounded-review-and-polish/scripts/validate_findings.py
 skills/grounded-review-and-polish/scripts/preview_revision.py
 skills/grounded-review-and-polish/references/revise-existing-manuscript.md
+skills/grounded-review-and-polish/references/writer-handoff.md
 resources/review_receipt_v1.json
 skills/research-orchestrator/references/review-receipts.md
 skills/research-orchestrator/scripts/validate_review_receipt.py

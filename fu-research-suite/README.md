@@ -8,6 +8,8 @@
 
 The design follows the RKA Writer framework (researcher-owned meaning, three decision loops, no silent rewrites) and adapts it to systems security papers (IEEE S&P, USENIX Security, CCS, NDSS, and security work at ICLR or NeurIPS) and to NSF CISE, SaTC, CAREER, and DARPA proposals.
 
+**Writer-managed manuscripts.** The [revision handoff](./skills/grounded-review-and-polish/references/writer-handoff.md) takes precedence over the standalone workflows below. Use Writer's read-only projections, preserve one admitted intent per sentence and return a candidate for review. The proposed exchange places no new dependency on standalone users. The current scripts accept their native files only.
+
 ### Revise an existing draft
 
 Bring the current manuscript and the approved materials that changed. The editor maps each relevant source passage to an existing span, preserves neighboring prose and collaborator edits, and returns a patch or a separate candidate. For substantive restructuring the PI first sees both a local fix and a short alternative outline. The [revision workflow](./skills/grounded-review-and-polish/references/revise-existing-manuscript.md) includes a version-checked TeX/Markdown preview CLI.
@@ -25,7 +27,7 @@ Bring the current manuscript and the approved materials that changed. The editor
 
 When a consequential choice is open, show the PI two small, comparable samples before producing a full draft or drawing. For a paper use two opening sentences, for a proposal two argument outlines, and for a figure two labeled wireframes. Compare the payoff and rework for each, recommend one, then wait for A, B or a combined direction. Carry forward established constraints and already approved decisions. [Interaction examples and guidance](./skills/research-orchestrator/references/pi-choice.md)
 
-Codex and Claude Code exchange the project ID, journal handoff ID and exact artifact revision at the important handovers. The writing agent works in complete paragraphs; Core records evidence and consequential outcomes. [RKA handoff and recovery](./skills/research-orchestrator/references/rka-3.1-playbook.md#lightweight-handoff-between-agents)
+Codex and Claude Code exchange the project ID, journal handoff ID and exact artifact revision at the important handovers. Standalone drafting can cover complete paragraphs. Core records evidence and consequential outcomes. [RKA handoff and recovery](./skills/research-orchestrator/references/rka-3.1-playbook.md#lightweight-handoff-between-agents)
 
 ## Architecture
 
@@ -34,7 +36,7 @@ Codex and Claude Code exchange the project ID, journal handoff ID and exact arti
 | Domain | Owns | Lives in |
 |---|---|---|
 | Research truth | Claims and scope versions, experiments, runs, observations, evidence locators, literature, decisions, audits | RKA Core 3.1.0, through `rka_query` and `rka_execute` |
-| Authoring truth | Paper or grant question, bounded claim portfolio, Evidence Uses and warrants, Spine, outline, Paragraph Contracts, Sentence Intents, Term Locks, Author Style Profile | A local Authoring IR beside the manuscript, described in the [Authoring IR guide](./skills/research-orchestrator/references/authoring-ir-guide.md) |
+| Authoring truth | Paper or grant question, bounded claim portfolio, Evidence Uses and warrants, Spine, outline, Paragraph Contracts, Sentence Intents, Term Locks, style guidance | Writer for managed manuscripts, otherwise the [local Authoring IR](./skills/research-orchestrator/references/authoring-ir-guide.md) |
 | Document truth | The actual LaTeX or Markdown bytes, including every human edit | The manuscript repository |
 
 Authoring truth refers to research truth by RKA id. It never copies a result into a second store. Document truth may run ahead of authoring truth when the PI edits by hand. Those edits are reconciled, never overwritten.

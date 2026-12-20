@@ -1,5 +1,7 @@
 # Authoring IR Guide
 
+This layout and its full-target drafting rules apply to standalone work. For a Writer-managed manuscript, use the [revision handoff](../../grounded-review-and-polish/references/writer-handoff.md) instead. A projected bundle or term file is read-only. Writer owns approval, intent remaps, locks, impact review and reconciliation of direct human edits.
+
 The Authoring IR is a small set of versioned local records that hold the decisions behind a paper or proposal: what it may claim, what the reader must understand and in what order, and which words name which concepts. RKA Core holds research truth. The document repository holds the accepted bytes. The IR sits between them and links the approval decisions to the current Core verification pack and manuscript revision.
 
 This is a lightweight file-based stand-in for an authoring graph. It needs no service. It does not prove that evidence entails a claim or that a paragraph reads well; those remain scientific and reader judgments by the PI.

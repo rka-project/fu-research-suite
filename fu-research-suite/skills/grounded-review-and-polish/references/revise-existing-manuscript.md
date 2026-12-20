@@ -1,5 +1,7 @@
 # Revise an existing manuscript from existing materials
 
+For Writer-managed revisions, follow the [revision handoff](./writer-handoff.md) first. Use only the candidate route below. The standalone split example requires a recorded intent remap in Writer. Keep the raw fidelity report even when you also supply a plan.
+
 Start with the author's current manuscript, including uncommitted coauthor edits. Identify its version, the relevant section and neighbors, the new materials, and which decisions the PI has approved. A newer slide deck may explain the intended mechanism without establishing a new experimental result or authorizing a different layout. For one pasted sentence, do the same work inline.
 
 **Default: local revision.** Preserve the surrounding paragraphs, section structure, established terms, collaborator-reviewed figure style and manually edited sentences. Match each proposed change to an original span and a particular source passage, figure panel, table cell or explicit PI instruction. Classify what that material actually establishes. Keep planned work prospective, exact denominators attached, and design goals separate from measurements. If the sources agree with existing wording, leave it in place.
@@ -32,9 +34,9 @@ The [preview tool](../scripts/preview_revision.py) can build local TeX/Markdown 
 
 ```sh
 python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/preview_revision.py" revision.json --root packet --candidate-dir candidate-r2
-# After approval, atomically apply in place (re-verifies source and base SHA-256 right before swapping):
+# Standalone only, after approval. Each file is swapped separately.
 python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/preview_revision.py" revision.json --root packet --apply
-# Verify intentional source-backed edits exit 0 while undeclared drift still fails:
+# Compare declared and undeclared changes. A declaration alone cannot verify support.
 python3 "$SUITE_DIR/skills/grounded-review-and-polish/scripts/verify_prose_fidelity.py" diff --before before.tex --after after.tex --revision-plan revision.json --json
 ```
 

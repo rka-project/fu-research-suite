@@ -2,6 +2,8 @@
 
 An Antigravity plugin for PI-led systems research, academic writing and scientific figures. It works with [RKA Core](https://github.com/rka-project/rka-core), and follows the authoring principles of [RKA Writer](https://github.com/rka-project/rka-writer).
 
+For a Writer-managed manuscript, follow the [revision handoff](fu-research-suite/skills/grounded-review-and-polish/references/writer-handoff.md) before using the standalone workflows below. Proposal Desk tracks requests. Writer owns admission and author decisions. The Suite contributes domain guidance, exact local previews and checks. Independent reader findings come from review-academic-writing. The shared envelope is proposed. The existing preview CLI works today with native `revision.json` plans.
+
 When a consequential choice is open, the suite shows two small samples based on the same material: two opening sentences for a paper, two argument outlines for a proposal, or two wireframes for a figure. It compares what each gains and costs, recommends one, and waits for the PI before substantial production. Approved prose and specified small edits proceed directly.
 
 At a cross-agent handoff, the coordinator records the bounded claim, evidence location, open question and artifact revision in RKA. The next agent gets the project and journal IDs. Drafts and routine sentence edits stay in the manuscript workspace. Reviewers can check a frozen claim, recompute a metric or inspect the actual figure render, and the coordinator links material findings back to the handoff.
